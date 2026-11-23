@@ -1,0 +1,52 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+.app-layout {
+  min-height: 100vh;
+  background: #F8FAFC;
+}
+
+.main-area {
+  min-height: 100vh;
+  margin-left: 72px;
+  transition: margin-left 0.25s ease;
+}
+
+.sidebar:hover ~ .main-area {
+  margin-left: 250px;
+}
+
+.page-content {
+  padding: 28px 30px;
+  min-height: calc(100vh - 75px);
+  background: #F8FAFC;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+@media (max-width: 600px) {
+  .page-content {
+    padding: 20px 14px;
+  }
+
+  .main-header {
+    padding: 0 15px;
+  }
+
+  .main-header h1 {
+    font-size: 15px;
+  }
+}
