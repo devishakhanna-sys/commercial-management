@@ -494,3 +494,278 @@
     gap: 12px;
   }
 }
+
+
+
+
+.dashboard-page {
+  color: #F8FAFC;
+}
+
+.dashboard-heading h2,
+.dashboard-section > h3,
+.filter-section-heading h3,
+.report-heading h3,
+.view-card h4 {
+  color: #F8FAFC;
+}
+
+.dashboard-heading p,
+.performance-card-footer,
+.performance-card p,
+.filter-section-heading p,
+.view-card p {
+  color: #94A3B8;
+}
+
+
+
+.performance-card,
+.dashboard-section,
+.view-card {
+  background: #111827;
+  border-color: #263244;
+}
+
+.performance-card:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.revenue-card h2 {
+  color: #60A5FA;
+}
+
+.achievement-card h2 {
+  color: #34D399;
+}
+
+.employees-card h2 {
+  color: #A78BFA;
+}
+
+.shortfall-card h2 {
+  color: #FB923C;
+}
+
+.revenue-icon,
+.achievement-icon,
+.employees-icon,
+.shortfall-icon,
+.view-card-icon,
+.filter-heading-icon {
+  background: #1E293B;
+}
+
+
+
+.report-filters-section {
+  background: #111827;
+  border-color: #263244;
+}
+
+.filter-card {
+  background: #0B1220;
+  border-color: #334155;
+}
+
+.filter-card label {
+  color: #E2E8F0;
+}
+
+.filter-card select {
+  background: #1E293B;
+  color: #F8FAFC;
+  border-color: #475569;
+}
+
+.filter-card select:hover,
+.filter-card select:focus {
+  background: #273449;
+  border-color: #3B82F6;
+}
+
+.filter-card select option {
+  background: #1E293B;
+  color: #FFFFFF;
+}
+
+
+
+.view-card:hover {
+  background: #1E293B;
+  border-color: #3B82F6;
+}
+
+
+
+.dashboard-download-btn {
+  background: #1E293B;
+  color: #60A5FA;
+  border-color: #3B82F6;
+}
+
+.dashboard-download-btn:hover,
+.dashboard-download-btn:active {
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+
+
+.chart-placeholder {
+  background: #0B1220;
+  border-color: #475569;
+  color: #94A3B8;
+}
+
+
+
+.table-container th {
+  background: #1E293B;
+  color: #93C5FD;
+  border-bottom-color: #334155;
+}
+
+.table-container td {
+  color: #E2E8F0;
+  border-bottom-color: #263244;
+}
+
+.table-container tbody tr:hover {
+  background: #1E293B;
+}
+
+.empty-message {
+  color: #94A3B8 !important;
+}
+
+
+
+
+.bd-approval-chart {
+  height: 320px;
+  padding-top: 8px;
+}
+
+.bd-approval-chart .recharts-cartesian-axis-tick-value {
+  font-family: inherit;
+  letter-spacing: 0.1px;
+}
+
+.bd-approval-chart .recharts-bar-rectangle {
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.bd-approval-chart .recharts-bar-rectangle:hover {
+  filter: brightness(1.25);
+}
+
+.bd-approval-chart .recharts-legend-item {
+  margin-right: 10px !important;
+}
+
+.bd-approval-chart .recharts-tooltip-wrapper {
+  outline: none;
+}
+
+
+
+
+.bd-effort-chart {
+  height: 320px;
+  padding-top: 8px;
+}
+
+
+.bd-effort-chart .recharts-scatter-symbol {
+  filter: drop-shadow(0 0 5px currentColor);
+  transition: filter 0.25s ease;
+}
+
+
+.bd-effort-chart .recharts-scatter-symbol:hover {
+  filter: drop-shadow(0 0 9px currentColor);
+}
+
+
+.bd-effort-tooltip {
+  min-width: 190px;
+  padding: 12px 14px;
+  background: #111827;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  color: #f8fafc;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+}
+
+.bd-effort-tooltip strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: #38bdf8;
+}
+
+.bd-effort-tooltip div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 7px;
+}
+
+.bd-effort-tooltip span {
+  color: #94a3b8;
+}
+
+.bd-effort-tooltip b {
+  color: #f8fafc;
+}
+
+
+.bd-scatter-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.bd-scatter-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* GOOD VS BAD SCORECARD - ANIMATED DOTTED LINES */
+
+@keyframes scorecardLinePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.bd-scorecard-chart .recharts-line-curve {
+  animation: scorecardLinePulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-scorecard-chart .recharts-line-curve {
+    animation: none;
+  }
+}
+
+
+
+
+
+
+
+
+

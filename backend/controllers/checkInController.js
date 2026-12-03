@@ -13,8 +13,6 @@ const expectedHeaders = [
   "Branch",
 ];
 
-// Normalize headers by removing spaces and converting to lowercase.
-// Example: "Check Out Time" becomes "checkouttime".
 const normalizeHeader = (header) =>
   String(header || "")
     .trim()
@@ -94,8 +92,6 @@ const uploadCheckInExcel = async (req, res) => {
       columnMap[normalizeHeader(cell.value)] = colNumber;
     });
 
-    // Validate only the 8 required headers.
-    // Extra Excel columns are allowed and ignored.
     const missingHeaders = expectedHeaders.filter(
       (header) => !columnMap[normalizeHeader(header)],
     );

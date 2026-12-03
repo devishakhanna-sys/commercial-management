@@ -7,13 +7,13 @@ body {
   margin: 0;
   padding: 0;
   font-family: Arial, Helvetica, sans-serif;
-  background: #F8FAFC;
-  color: #0F172A;
+ background: #000000;
+  color: #FFFFFF;
 }
 
 .app-layout {
   min-height: 100vh;
-  background: #F8FAFC;
+  background: #000000;
 }
 
 .main-area {
@@ -29,7 +29,7 @@ body {
 .page-content {
   padding: 28px 30px;
   min-height: calc(100vh - 75px);
-  background: #F8FAFC;
+   background: #000000;
 }
 
 button,
@@ -49,4 +49,8 @@ input {
   .main-header h1 {
     font-size: 15px;
   }
+}
+
+.main-area {
+  background: #000000;
 }

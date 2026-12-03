@@ -5,6 +5,8 @@ import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Dashboard from "./pages/Dashboard";
 import UploadExcel from "./pages/UploadExcel";
+import DownloadPPT from "./pages/DownloadPPT";
+import Overview from "./pages/Overview";
 
 import "./App.css";
 
@@ -20,7 +22,10 @@ function AppLayout() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/upload-excel" element={<UploadExcel />} />
+             <Route path="/download-ppt" element={<DownloadPPT />} />
+             <Route path="/overview" element={<Overview />} />
             <Route path="*" element={<Navigate to="/" replace />} />
+           
           </Routes>
         </main>
       </div>

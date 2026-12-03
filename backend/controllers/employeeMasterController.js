@@ -3,14 +3,12 @@ const fs = require("fs");
 
 const { sql, connectDB } = require("../config/db");
 
-// Normalize Excel headers to handle spaces, hyphens and special characters.
 const normalizeHeader = (header) =>
   String(header || "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 
-// Convert blank Excel cells to null.
 const cleanValue = (value) => {
   if (value === null || value === undefined) return null;
 
@@ -22,7 +20,6 @@ const cleanValue = (value) => {
   return result === "" ? null : result;
 };
 
-// Convert Excel dates or date strings into JavaScript Date objects.
 const parseDate = (value) => {
   if (value === null || value === undefined || value === "") {
     return null;
@@ -32,7 +29,6 @@ const parseDate = (value) => {
     return isNaN(value.getTime()) ? null : value;
   }
 
-  // Excel serial date
   if (typeof value === "number") {
     const date = new Date(Date.UTC(1899, 11, 30) + value * 86400000);
     return isNaN(date.getTime()) ? null : date;
@@ -42,7 +38,6 @@ const parseDate = (value) => {
   return isNaN(date.getTime()) ? null : date;
 };
 
-// Convert amounts such as 6,56,550 into numbers.
 const parseDecimal = (value) => {
   const cleaned = cleanValue(value);
   if (cleaned === null) return null;
@@ -98,14 +93,12 @@ const uploadEmployeeMasterExcel = async (req, res) => {
       });
     }
 
-    // Read Excel headers.
     const headerMap = {};
 
     worksheet.getRow(1).eachCell((cell, colNumber) => {
       headerMap[normalizeHeader(cell.value)] = colNumber;
     });
 
-    // Validate mandatory headers.
     const missingHeaders = expectedHeaders.filter(
       (header) => !headerMap[normalizeHeader(header)],
     );
@@ -141,7 +134,6 @@ const uploadEmployeeMasterExcel = async (req, res) => {
           getValue("Employee Registration Number"),
         );
 
-        // Ignore completely blank rows.
         const hasData = expectedHeaders.some(
           (header) => cleanValue(getValue(header)) !== null,
         );

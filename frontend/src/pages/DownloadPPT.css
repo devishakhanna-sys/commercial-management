@@ -1,0 +1,353 @@
+
+.ppt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+
+.ppt-page .page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ppt-page .page-heading h2 {
+  margin: 0;
+  color: #0F172A;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ppt-page .page-heading p {
+  margin: 7px 0 0;
+  color: #64748B;
+  font-size: 14px;
+}
+
+
+.ppt-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  color: #1E40AF;
+}
+
+.ppt-info-icon {
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ppt-info p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+.ppt-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+}
+
+.ppt-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 24px;
+}
+
+.ppt-icon {
+  width: 46px;
+  height: 46px;
+  background: #EFF6FF;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+.ppt-card-heading h3 {
+  margin: 0;
+  color: #0F172A;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.ppt-card-heading p {
+  margin: 6px 0 0;
+  color: #64748B;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+.ppt-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ppt-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ppt-filter-group label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ppt-filter-group input,
+.ppt-filter-group select {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ppt-filter-group input::placeholder {
+  color: #94A3B8;
+}
+
+.ppt-filter-group input:focus,
+.ppt-filter-group select:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.ppt-filter-group input:disabled,
+.ppt-filter-group select:disabled {
+  background: #F1F5F9;
+  cursor: not-allowed;
+}
+
+
+.ppt-message {
+  margin-top: 22px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ppt-error {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+}
+
+.ppt-success {
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #15803D;
+}
+
+
+.ppt-download-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 28px;
+}
+
+.ppt-download-btn {
+  min-height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ppt-download-btn:hover:not(:disabled) {
+  background: #1D4ED8;
+  transform: translateY(-1px);
+}
+
+.ppt-download-btn:disabled {
+  background: #94A3B8;
+  cursor: not-allowed;
+}
+
+
+.ppt-note {
+  margin: 17px 0 0;
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+@media (max-width: 1000px) {
+  .ppt-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .ppt-page .page-heading h2 {
+    font-size: 20px;
+  }
+
+  .ppt-card {
+    padding: 18px;
+  }
+
+  .ppt-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ppt-download-actions {
+    justify-content: stretch;
+  }
+
+  .ppt-download-btn {
+    width: 100%;
+  }
+}
+
+
+
+
+.ppt-page {
+  color: #F8FAFC;
+}
+
+
+
+.ppt-page .page-heading h2 {
+  color: #F8FAFC;
+}
+
+.ppt-page .page-heading p {
+  color: #94A3B8;
+}
+
+
+
+.ppt-info {
+  background: #172554;
+  border-color: #1E40AF;
+  color: #BFDBFE;
+}
+
+
+
+.ppt-card {
+  background: #111827;
+  border-color: #263244;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.ppt-card-heading {
+  border-bottom-color: #334155;
+}
+
+.ppt-icon {
+  background: #1E293B;
+}
+
+.ppt-card-heading h3 {
+  color: #F8FAFC;
+}
+
+.ppt-card-heading p {
+  color: #94A3B8;
+}
+
+
+
+.ppt-filter-group label {
+  color: #E2E8F0;
+}
+
+.ppt-filter-group input,
+.ppt-filter-group select {
+  background: #1E293B;
+  border-color: #475569;
+  color: #F8FAFC;
+}
+
+.ppt-filter-group input::placeholder {
+  color: #94A3B8;
+}
+
+.ppt-filter-group input:focus,
+.ppt-filter-group select:focus {
+  background: #273449;
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.ppt-filter-group input:disabled,
+.ppt-filter-group select:disabled {
+  background: #0B1220;
+  color: #94A3B8;
+}
+
+.ppt-filter-group select option {
+  background: #1E293B;
+  color: #FFFFFF;
+}
+
+
+
+.ppt-error {
+  background: #450A0A;
+  border-color: #991B1B;
+  color: #FCA5A5;
+}
+
+.ppt-success {
+  background: #052E1B;
+  border-color: #166534;
+  color: #86EFAC;
+}
+
+
+
+.ppt-download-btn {
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+.ppt-download-btn:hover:not(:disabled) {
+  background: #1D4ED8;
+}
+
+.ppt-download-btn:disabled {
+  background: #475569;
+  color: #CBD5E1;
+}
+
+
+
+.ppt-note {
+  color: #94A3B8;
+}
+

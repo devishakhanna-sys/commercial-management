@@ -6,7 +6,6 @@ const uploadPCLExcel = async (req, res) => {
   let filePath;
 
   try {
-    // Check uploaded file
     if (!req.file) {
       return res.status(400).json({
         success: false,
@@ -16,7 +15,6 @@ const uploadPCLExcel = async (req, res) => {
 
     filePath = req.file.path;
 
-    // Read Excel workbook
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.readFile(filePath);
 
@@ -29,7 +27,6 @@ const uploadPCLExcel = async (req, res) => {
       });
     }
 
-    // Expected Excel headers
     const expectedHeaders = [
       "CustomerName",
       "CreatedBy",
@@ -51,7 +48,6 @@ const uploadPCLExcel = async (req, res) => {
       "Branch",
     ];
 
-    // Normalize headers to handle extra spaces
     const normalizeHeader = (header) =>
       String(header ?? "")
         .trim()
@@ -75,14 +71,12 @@ const uploadPCLExcel = async (req, res) => {
       });
     }
 
-    // Create column mapping
     const columnMap = {};
 
     actualHeaders.forEach((header, index) => {
       columnMap[header] = index + 1;
     });
 
-    // Get Excel cell value
     const getCellValue = (row, header) => {
       const columnNumber = columnMap[normalizeHeader(header)];
       const cell = row.getCell(columnNumber);
@@ -120,7 +114,6 @@ const uploadPCLExcel = async (req, res) => {
       return String(value).trim();
     };
 
-    // Parse Excel date
     const parseExcelDate = (value) => {
       if (!value) return null;
 
@@ -128,7 +121,6 @@ const uploadPCLExcel = async (req, res) => {
         return isNaN(value.getTime()) ? null : value;
       }
 
-      // Excel serial date
       if (
         typeof value === "number" ||
         (typeof value === "string" && /^\d+(\.\d+)?$/.test(value))
@@ -154,7 +146,6 @@ const uploadPCLExcel = async (req, res) => {
     const importedRows = [];
     const invalidRows = [];
 
-    // Read Excel rows
     for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
       const row = worksheet.getRow(rowNumber);
 
@@ -162,7 +153,6 @@ const uploadPCLExcel = async (req, res) => {
       const regNo = getCellValue(row, "RegNo");
       const createdDateValue = getCellValue(row, "CreatedDate");
 
-      // Skip completely empty rows
       const hasData = expectedHeaders.some(
         (header) => getCellValue(row, header) !== "",
       );
@@ -191,8 +181,6 @@ const uploadPCLExcel = async (req, res) => {
         OpportunityStages: getCellValue(row, "Opportunity Stages"),
         QuotationStages: getCellValue(row, "Quotation Stages"),
 
-        // Excel Total Quotation Amount is stored in the
-        // existing database column TotalQuotationStages.
         TotalQuotationStages: getCellValue(row, "Total Quotation Amount"),
 
         Margin: getCellValue(row, "Margin"),
@@ -208,7 +196,6 @@ const uploadPCLExcel = async (req, res) => {
       });
     }
 
-    // Check whether valid records exist
     if (importedRows.length === 0) {
       return res.status(400).json({
         success: false,
@@ -220,7 +207,6 @@ const uploadPCLExcel = async (req, res) => {
       });
     }
 
-    // Insert records using SQL transaction
     const transaction = new sql.Transaction(pool);
 
     await transaction.begin();
@@ -324,7 +310,6 @@ const uploadPCLExcel = async (req, res) => {
       error: error.message,
     });
   } finally {
-    // Delete temporary uploaded file
     if (filePath && fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
     }

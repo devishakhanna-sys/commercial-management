@@ -251,3 +251,131 @@
   color: #ffffff;
 }
 
+
+
+
+.upload-page {
+  color: #F8FAFC;
+}
+
+
+
+.upload-info {
+  background: #172554;
+  border-color: #1E40AF;
+  color: #BFDBFE;
+}
+
+
+
+.upload-card {
+  background: #111827;
+  border-color: #263244;
+}
+
+.upload-card-heading h3 {
+  color: #F8FAFC;
+}
+
+.upload-card-heading p {
+  color: #94A3B8;
+}
+
+.upload-module-icon {
+  background: #1E293B;
+}
+
+
+
+.file-drop-area {
+  background: #0B1220;
+  border-color: #475569;
+}
+
+.file-drop-area:hover {
+  background: #172554;
+  border-color: #3B82F6;
+}
+
+.file-upload-icon {
+  background: #1E3A8A;
+  color: #93C5FD;
+}
+
+.file-drop-area strong {
+  color: #F8FAFC;
+}
+
+.file-drop-area span:last-of-type {
+  color: #94A3B8;
+}
+
+
+
+.selected-file {
+  background: #1E293B;
+  border-color: #334155;
+}
+
+.selected-file-details strong {
+  color: #F8FAFC;
+}
+
+.selected-file-details small {
+  color: #94A3B8;
+}
+
+
+
+.upload-submit {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.upload-submit:hover:not(:disabled) {
+  background: #1D4ED8;
+}
+
+.upload-reset {
+  background: #1E293B;
+  color: #E2E8F0;
+  border-color: #475569;
+}
+
+.upload-reset:hover:not(:disabled) {
+  background: #334155;
+}
+
+
+
+.result-success {
+  background: #052E1B;
+  border-color: #166534;
+  color: #86EFAC;
+}
+
+.result-error {
+  background: #450A0A;
+  border-color: #991B1B;
+  color: #FCA5A5;
+}
+
+.upload-result pre {
+  color: #E2E8F0;
+}
+
+
+
+.download-template-btn {
+  background: #1E293B;
+  color: #60A5FA;
+  border-color: #3B82F6;
+}
+
+.download-template-btn:hover {
+  background: #2563EB;
+  color: #FFFFFF;
+}
+
+

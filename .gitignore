@@ -9,3 +9,13 @@ uploads/
 *.log
 .DS_Store
 Thumbs.db
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Generated PowerPoint files
+backend/generated-ppts/
+
+# Local test data
+backend/test-ppt-input.json
