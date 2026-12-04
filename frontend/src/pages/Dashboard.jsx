@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import * as XLSX from "xlsx";
 import {
   ResponsiveContainer,
   BarChart,
@@ -15,6 +17,7 @@ import {
   ScatterChart,
   Scatter,
   ZAxis,
+  Cell,
    
 } from "recharts";
 import {
@@ -29,6 +32,7 @@ import {
    TrendingUp,
   TrendingDown,
   Minus,
+  Download,
 } from "lucide-react";
 import "./DashboardPage.css";
 
@@ -53,6 +57,11 @@ const formatNumber = (value) =>
 const formatLakhs = (value) =>
   `₹${formatNumber(value)} L`;
 
+const formatRupees = (value) =>
+  `₹${Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 0,
+  })}`;
+
 const formatQoQ = (value) => {
   if (value === null || value === undefined) return "—";
 
@@ -64,7 +73,22 @@ const formatQoQ = (value) => {
   return "0%";
 };
 
+const formatDuration = (minutes) => {
+  const totalMinutes = Math.round(Number(minutes) || 0);
+  const hours = Math.floor(totalMinutes / 60);
+  const remainingMinutes = totalMinutes % 60;
+
+  if (hours > 0 && remainingMinutes > 0) {
+    return `${hours}h ${remainingMinutes}m`;
+  }
+
+  if (hours > 0) return `${hours}h`;
+
+  return `${remainingMinutes}m`;
+};
+
 const Dashboard = () => {
+  const navigate = useNavigate();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -73,6 +97,8 @@ const Dashboard = () => {
   const [quarter, setQuarter] = useState("ALL");
   const [bd, setBd] = useState("ALL");
   const [region, setRegion] = useState("ALL");
+  const [fromDate, setFromDate] = useState("");
+const [toDate, setToDate] = useState("");
 
   const fetchDashboard = async () => {
     try {
@@ -87,6 +113,8 @@ const Dashboard = () => {
             quarter,
             region,
             bd,
+             fromDate: fromDate || undefined,
+  toDate: toDate || undefined,
           },
         }
       );
@@ -107,9 +135,40 @@ const Dashboard = () => {
     }
   };
 
+  const exportWatchlistToExcel = () => {
+  const exportData = (watchlist || []).map((item, index) => ({
+    "S.No.": index + 1,
+    "BD Name": item.employeeName,
+    "Employee Reg No": item.employeeRegNo,
+    "Visits": item.visits,
+    "ULM %": item.ulmPercentage ?? "N/A",
+    "Revenue (₹)": item.revenue,
+    "Target (₹)": item.target,
+    "Revenue Achievement %": item.revenueAchievementPercentage,
+    "New PCLs": item.newPCLs,
+    "Quotations": item.quotations,
+    "Wins": item.wins,
+    "Clinched": item.clinched,
+    "Lost": item.lost,
+    "Score":
+  item.score === null || item.score === undefined
+    ? "N/A"
+    : `${item.score}%`,
+    "QoQ": item.qoq ?? "N/A",
+    "Signal": item.signal || "N/A",
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(exportData);
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(workbook, worksheet, "BD Watchlist");
+
+  XLSX.writeFile(workbook, "BD_Watchlist.xlsx");
+};
+
   useEffect(() => {
-    fetchDashboard();
-  }, [financialYear, quarter, region, bd]);
+  fetchDashboard();
+}, [financialYear, quarter, region, bd, fromDate, toDate]);
 
   if (loading && !dashboard) {
     return (
@@ -141,6 +200,8 @@ const Dashboard = () => {
      leadsByIndustry,
     effortVsResult,
     approvalStatus,
+      leadToWinFunnel,
+      hoursOnSiteByAccount,
     
   } = dashboard;
 
@@ -150,6 +211,35 @@ const Dashboard = () => {
   }));
 
   const approvalCategories = approvalStatus.categories;
+  const leadToWinData = [
+  {
+    stage: "Leads Logged",
+    count: leadToWinFunnel?.leadsLogged || 0,
+    fill: "#38bdf8",
+  },
+  {
+    stage: "Accounts Visited",
+    count: leadToWinFunnel?.accountsVisited || 0,
+    fill: "#a78bfa",
+  },
+  {
+    stage: "Quotations Raised",
+    count: leadToWinFunnel?.quotationsRaised || 0,
+    fill: "#fbbf24",
+  },
+  {
+    stage: "Quotations Approved",
+    count: leadToWinFunnel?.quotationsApproved || 0,
+    fill: "#34d399",
+  },
+  {
+    stage: "Quotations Clinched",
+    count: leadToWinFunnel?.quotationsClinched || 0,
+    fill: "#2563eb",
+  },
+];
+
+const hoursOnSiteData = hoursOnSiteByAccount || [];
   
 
   return (
@@ -216,6 +306,26 @@ const Dashboard = () => {
           </select>
         </div>
 
+        <div className="bd-filter">
+  <label>From Date</label>
+  <input
+    type="date"
+    value={fromDate}
+    onChange={(e) => setFromDate(e.target.value)}
+    max={toDate || undefined}
+  />
+</div>
+
+<div className="bd-filter">
+  <label>To Date</label>
+  <input
+    type="date"
+    value={toDate}
+    onChange={(e) => setToDate(e.target.value)}
+    min={fromDate || undefined}
+  />
+</div>
+
 
 
         <div className="bd-filter">
@@ -245,13 +355,20 @@ const Dashboard = () => {
       )}
 
       {}
-      <section className="bd-kpi-grid">
-        <KpiCard
-          title="Total BDs"
-          value={formatNumber(kpis.totalBDs)}
-          icon={<Users />}
-          color="blue"
-        />
+       <section className="bd-kpi-grid">
+       
+      <KpiCard
+  title="Total BDs"
+  value={formatNumber(kpis.totalBDs)}
+  icon={<Users />}
+  color="blue"
+  clickable={bd !== "ALL"}
+  onClick={() => {
+    if (bd !== "ALL") {
+      navigate(`/monthly-report-card/${encodeURIComponent(bd)}`);
+    }
+  }}
+/>
 
         <KpiCard
           title="Visits"
@@ -291,31 +408,42 @@ const Dashboard = () => {
 
       {}
       <section className="bd-panel">
-        <div className="bd-panel-heading">
-          <div>
-            <h2>BD Watchlist</h2>
-            <p>Performance ranked by business clinched</p>
-          </div>
-        </div>
+       <div className="bd-panel-heading bd-watchlist-heading">
+  <div>
+    <h2>BD Watchlist</h2>
+    <p>Performance ranked by business clinched</p>
+  </div>
 
-        <div className="bd-table-wrapper">
-          <table className="bd-table">
-            <thead>
-              <tr>
-                
-                <th>BD Name</th>
-                <th>Visits</th>
-                <th>Hours</th>
-                <th>Hrs / Visit</th>
-                <th>Biz (₹L)</th>
-                <th>Approved</th>
-                <th>Conversion %</th>
-                 <th>QoQ</th>
+  <button
+    className="bd-export-button"
+    onClick={exportWatchlistToExcel}
+    disabled={!watchlist?.length}
+  >
+    <Download size={16} />
+    Export to Excel
+  </button>
+</div>
+
+        <div className="bd-table-wrapper bd-watchlist-table-wrapper">
+          <table className="bd-table bd-watchlist-table">
+           <thead>
+  <tr>
+    <th>BD Name</th>
+    <th>Visits</th>
+    <th>ULM%</th>
+    <th>Revenue vs Target</th>
+    <th>New PCLs</th>
+    <th>Quotations</th>
+    <th>Wins</th>
+    <th>Clinched</th>
+    <th>Lost</th>
+    <th>Score</th>
+    <th>QoQ</th>
     <th>Trends</th>
     <th>Signal</th>
-
-              </tr>
-            </thead>
+    <th>Report Card</th>
+  </tr>
+</thead>
 
             {/* <tbody>
               {watchlist.map((item, index) => (
@@ -385,17 +513,38 @@ const Dashboard = () => {
       </td>
 
       <td>{formatNumber(item.visits)}</td>
-      <td>{formatNumber(item.hours)}</td>
-      <td>{formatNumber(item.hoursPerVisit)}</td>
 
-      <td className="bd-business-value">
-        {formatNumber(item.business)}
+      <td>
+        {item.ulmPercentage === null ||
+        item.ulmPercentage === undefined
+          ? "—"
+          : `${formatNumber(item.ulmPercentage)}%`}
       </td>
 
-      <td>{formatNumber(item.approved)}</td>
-      <td>{formatNumber(item.conversionPercentage)}%</td>
+      <td>
+        <div>
+          <strong>{formatRupees(item.revenue)}</strong>
+          <small style={{ display: "block" }}>
+            Target: {formatRupees(item.target)}
+          </small>
+          <small style={{ display: "block" }}>
+            {formatNumber(item.revenueAchievementPercentage)}% achieved
+          </small>
+        </div>
+      </td>
 
-      {}
+      <td>{formatNumber(item.newPCLs)}</td>
+      <td>{formatNumber(item.quotations)}</td>
+      <td>{formatNumber(item.wins)}</td>
+      <td>{formatNumber(item.clinched)}</td>
+      <td>{formatNumber(item.lost)}</td>
+
+      <td>
+  {item.score === null || item.score === undefined
+    ? "N/A"
+    : `${formatNumber(item.score)}%`}
+</td>
+
       <td
         className={
           item.qoq > 0
@@ -408,7 +557,6 @@ const Dashboard = () => {
         {formatQoQ(item.qoq)}
       </td>
 
-      {}
       <td>
         {item.trendDirection === "up" && (
           <span className="bd-trend-up" title="Business increased">
@@ -432,7 +580,6 @@ const Dashboard = () => {
           item.trendDirection === "na") && "—"}
       </td>
 
-      {}
       <td>
         <span
           className={`bd-signal ${
@@ -446,12 +593,27 @@ const Dashboard = () => {
           {item.signal || "N/A"}
         </span>
       </td>
+
+      <td>
+        <button
+          className="bd-report-card-button"
+          onClick={() =>
+            navigate(
+              `/monthly-report-card/${encodeURIComponent(
+                item.employeeRegNo
+              )}`
+            )
+          }
+        >
+          View Report
+        </button>
+      </td>
     </tr>
   ))}
 
   {watchlist.length === 0 && (
     <tr>
-      <td colSpan="10" className="bd-empty">
+      <td colSpan="14" className="bd-empty">
         No BD records found.
       </td>
     </tr>
@@ -1138,6 +1300,170 @@ const Dashboard = () => {
 
 
   </div>
+
+ 
+<div className="bd-dual-chart-grid">
+
+  {/* LEAD TO WIN FUNNEL */}
+  <section className="bd-panel">
+    <div className="bd-panel-header">
+      <div>
+        <h3>Lead to Win Funnel</h3>
+        <p>Movement from leads logged to quotations clinched</p>
+      </div>
+    </div>
+
+    <div className="bd-chart">
+      {leadToWinData.length > 0 ? (
+        <ResponsiveContainer width="100%" height={380}>
+          <BarChart
+            data={leadToWinData}
+            layout="vertical"
+            margin={{ top: 10, right: 25, left: 15, bottom: 10 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis type="number" allowDecimals={false} />
+            <YAxis
+              type="category"
+              dataKey="stage"
+              width={145}
+              tick={{ fontSize: 12 }}
+            />
+            <Tooltip />
+            <Bar dataKey="count" radius={[0, 5, 5, 0]}>
+              {leadToWinData.map((entry, index) => (
+                <Cell
+                  key={`funnel-${index}`}
+                  fill={entry.fill || "#38bdf8"}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      ) : (
+        <p className="bd-empty-state">No funnel data available.</p>
+      )}
+    </div>
+  </section>
+
+  {/* HOURS ON SITE BY ACCOUNT */}
+  <section className="bd-panel">
+    <div className="bd-panel-header">
+      <div>
+        <h3>Hours on Site by Account</h3>
+        <p>Top 12 accounts by total time spent on site</p>
+      </div>
+    </div>
+
+    <div className="bd-hours-account-chart">
+      {hoursOnSiteData.length > 0 ? (
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={hoursOnSiteData}
+            layout="vertical"
+            margin={{ top: 10, right: 25, left: 10, bottom: 10 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" />
+
+            <XAxis
+              type="number"
+              tickFormatter={formatNumber}
+              label={{
+                value: "Total Hours on Site",
+                position: "insideBottom",
+                offset: -5,
+              }}
+            />
+
+            <YAxis
+              type="category"
+              dataKey="customerName"
+              width={190}
+              interval={0}
+              tick={({ x, y, payload }) => {
+                const account = hoursOnSiteData.find(
+                  (item) => item.customerName === payload.value
+                );
+
+                return (
+                  <g>
+                    <text
+                      x={x}
+                      y={y - 5}
+                      textAnchor="end"
+                      fill="currentColor"
+                      fontSize={11}
+                    >
+                      {payload.value.length > 25
+                        ? `${payload.value.substring(0, 25)}...`
+                        : payload.value}
+                    </text>
+
+                    <text
+                      x={x}
+                      y={y + 10}
+                      textAnchor="end"
+                      fill="#94a3b8"
+                      fontSize={10}
+                    >
+                      Avg/visit: {formatDuration(account?.averageMinutesPerVisit)}
+                    </text>
+                  </g>
+                );
+              }}
+            />
+
+            <Tooltip
+              formatter={(value, name, props) => {
+                const account = props.payload;
+
+                if (name === "totalHours") {
+                  return [
+                    `${Number(value).toFixed(2)} hours`,
+                    "Total time",
+                  ];
+                }
+
+                return [value, name];
+              }}
+              labelFormatter={(label) => `Account: ${label}`}
+              content={({ active, payload, label }) => {
+                if (!active || !payload?.length) return null;
+
+                const account = payload[0].payload;
+
+                return (
+                  <div className="bd-custom-tooltip">
+                    <strong>{label}</strong>
+                    <p>Total hours: {account.totalHours}</p>
+                    <p>Total visits: {account.totalVisits}</p>
+                    <p>
+                      Average per visit:{" "}
+                      {formatDuration(account.averageMinutesPerVisit)}
+                    </p>
+                  </div>
+                );
+              }}
+            />
+
+            <Bar
+              dataKey="totalHours"
+              name="Total Hours"
+              fill="#38bdf8"
+              radius={[0, 5, 5, 0]}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      ) : (
+        <p className="bd-empty-state">
+          No account-wise site hours available.
+        </p>
+      )}
+    </div>
+  </section>
+
+</div>
+
     </div>
   );
 };
@@ -1147,8 +1473,23 @@ const Dashboard = () => {
 
 
 
-const KpiCard = ({ title, value, icon, color }) => (
-  <div className={`bd-kpi-card ${color}`}>
+// const KpiCard = ({ title, value, icon, color }) => (
+//   <div className={`bd-kpi-card ${color}`}>
+//     <div className="bd-kpi-info">
+//       <p>{title}</p>
+//       <h3>{value}</h3>
+//     </div>
+//     <div className="bd-kpi-icon">{icon}</div>
+//   </div>
+// );
+
+const KpiCard = ({ title, value, icon, color, onClick, clickable = false }) => (
+  <div
+    className={`bd-kpi-card ${color} ${clickable ? "clickable" : ""}`}
+    onClick={onClick}
+    role={clickable ? "button" : undefined}
+    tabIndex={clickable ? 0 : undefined}
+  >
     <div className="bd-kpi-info">
       <p>{title}</p>
       <h3>{value}</h3>

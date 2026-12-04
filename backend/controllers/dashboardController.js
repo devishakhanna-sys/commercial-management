@@ -134,15 +134,29 @@ const getQuarterMonths = (quarter) => {
 const getPeriodYear = (month, financialYearStart) =>
   month >= 4 ? financialYearStart : financialYearStart + 1;
 
+// const isWithinSelectedPeriod = (
+//   year,
+//   month,
+//   financialYearStart,
+//   selectedMonths,
+// ) => {
+//   if (!year || !month || !selectedMonths.includes(month)) return false;
+
+//   return year === getPeriodYear(month, financialYearStart);
+// };
+
 const isWithinSelectedPeriod = (
   year,
   month,
   financialYearStart,
   selectedMonths,
+  dateMonthKeys = null,
 ) => {
   if (!year || !month || !selectedMonths.includes(month)) return false;
 
-  return year === getPeriodYear(month, financialYearStart);
+  if (year !== getPeriodYear(month, financialYearStart)) return false;
+
+  return isWithinSelectedDateMonths(year, month, dateMonthKeys);
 };
 
 const getVisitMonthYear = (value) => {
@@ -156,6 +170,49 @@ const getVisitMonthYear = (value) => {
     month: date.getMonth() + 1,
     year: date.getFullYear(),
   };
+};
+
+const parseDateInput = (value) => {
+  if (!value) return null;
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return undefined;
+  }
+
+  return date;
+};
+
+const isWithinExactDateRange = (value, fromDate, toDate) => {
+  if (!fromDate && !toDate) return true;
+
+  if (!value) return false;
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return false;
+
+  const dateOnly = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+  );
+
+  return dateOnly >= fromDate && dateOnly <= toDate;
+};
+
+const isWithinSelectedDateMonths = (year, month, dateMonthKeys) => {
+  if (!dateMonthKeys) return true;
+
+  return dateMonthKeys.has(`${year}-${String(month).padStart(2, "0")}`);
 };
 
 const getCommercialMonthYear = (record, monthField, yearField) => {
@@ -193,7 +250,8 @@ const getDashboardData = async (req, res) => {
         WorkingStatus,
         MonthlyTargetValue,
         QuarterlyTarget,
-        AnnualTarget
+        AnnualTarget,
+        ULM_Percentage
       FROM CommercialManagementDB.dbo.EmployeeMaster
       ORDER BY EmployeeName
     `);
@@ -594,6 +652,44 @@ const getDashboardData = async (req, res) => {
       };
     });
 
+    const fromDate = parseDateInput(req.query.fromDate);
+    const toDate = parseDateInput(req.query.toDate);
+
+    if (
+      fromDate === undefined ||
+      toDate === undefined ||
+      ((req.query.fromDate || req.query.toDate) && (!fromDate || !toDate)) ||
+      (fromDate && toDate && fromDate > toDate)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid From Date and To Date.",
+      });
+    }
+
+    let selectedDateMonthKeys = null;
+
+    if (fromDate && toDate) {
+      selectedDateMonthKeys = new Set();
+
+      const currentMonth = new Date(
+        fromDate.getFullYear(),
+        fromDate.getMonth(),
+        1,
+      );
+
+      const lastMonth = new Date(toDate.getFullYear(), toDate.getMonth(), 1);
+
+      while (currentMonth <= lastMonth) {
+        const year = currentMonth.getFullYear();
+        const month = currentMonth.getMonth() + 1;
+
+        selectedDateMonthKeys.add(`${year}-${String(month).padStart(2, "0")}`);
+
+        currentMonth.setMonth(currentMonth.getMonth() + 1);
+      }
+    }
+
     const financialYearStart = getFinancialYear(
       req.query.financialYear || req.query.fy,
     );
@@ -606,10 +702,23 @@ const getDashboardData = async (req, res) => {
 
     const selectedMonths = getQuarterMonths(selectedQuarter);
 
-    const orderedMonths = selectedMonths.sort((a, b) => {
-      const order = (month) => (month >= 4 ? month - 4 : month + 8);
-      return order(a) - order(b);
-    });
+    // const orderedMonths = selectedMonths.sort((a, b) => {
+    //   const order = (month) => (month >= 4 ? month - 4 : month + 8);
+    //   return order(a) - order(b);
+    // });
+    const orderedMonths = selectedMonths
+      .filter((month) => {
+        if (!selectedDateMonthKeys) return true;
+
+        const year = getPeriodYear(month, financialYearStart);
+        const key = `${year}-${String(month).padStart(2, "0")}`;
+
+        return selectedDateMonthKeys.has(key);
+      })
+      .sort((a, b) => {
+        const order = (month) => (month >= 4 ? month - 4 : month + 8);
+        return order(a) - order(b);
+      });
 
     // const selectedBD = String(
     //   req.query.bd || req.query.bdRegNo || "ALL",
@@ -681,6 +790,10 @@ const getDashboardData = async (req, res) => {
 
       const month = date.getMonth() + 1;
       const year = date.getFullYear();
+
+      if (!isWithinSelectedDateMonths(year, month, selectedDateMonthKeys)) {
+        return;
+      }
 
       if (year !== getPeriodYear(month, financialYearStart)) return;
 
@@ -760,6 +873,7 @@ const getDashboardData = async (req, res) => {
     let unconfiguredTargetBDMonths = 0;
 
     const leadsByIndustryMap = new Map();
+    const hoursByAccountMap = new Map();
 
     selectedEmployees.forEach((employee) => {
       const regNo = normalizeText(employee.EmployeeRegNo);
@@ -783,6 +897,10 @@ const getDashboardData = async (req, res) => {
 
         if (Number.isNaN(createdDate.getTime())) return;
 
+        if (!isWithinExactDateRange(record.CreatedDate, fromDate, toDate)) {
+          return;
+        }
+
         const year = createdDate.getFullYear();
         const month = createdDate.getMonth() + 1;
 
@@ -792,6 +910,7 @@ const getDashboardData = async (req, res) => {
             month,
             financialYearStart,
             selectedMonths,
+            selectedDateMonthKeys,
           )
         ) {
           return;
@@ -839,6 +958,7 @@ const getDashboardData = async (req, res) => {
             period.month,
             financialYearStart,
             selectedMonths,
+            selectedDateMonthKeys,
           )
         );
       });
@@ -854,21 +974,64 @@ const getDashboardData = async (req, res) => {
           date.getMonth() + 1,
           financialYearStart,
           selectedMonths,
+          selectedDateMonthKeys,
         );
       });
 
-      const periodVisits = employeeCheckIns.filter((visit) => {
-        const period = getVisitMonthYear(visit.VisitDate);
+      // const periodVisits = employeeCheckIns.filter((visit) => {
+      //   const period = getVisitMonthYear(visit.VisitDate);
 
+      //   return (
+      //     period &&
+      //     isWithinSelectedPeriod(
+      //       period.year,
+      //       period.month,
+      //       financialYearStart,
+      //       selectedMonths,
+      //       selectedDateMonthKeys,
+      //     )
+      //   );
+      // });
+      const periodVisits = employeeCheckIns.filter((visit) => {
         return (
-          period &&
-          isWithinSelectedPeriod(
-            period.year,
-            period.month,
-            financialYearStart,
-            selectedMonths,
-          )
+          isWithinExactDateRange(visit.VisitDate, fromDate, toDate) &&
+          (() => {
+            const period = getVisitMonthYear(visit.VisitDate);
+
+            return (
+              period &&
+              isWithinSelectedPeriod(
+                period.year,
+                period.month,
+                financialYearStart,
+                selectedMonths,
+                selectedDateMonthKeys,
+              )
+            );
+          })()
         );
+      });
+
+      periodVisits.forEach((visit) => {
+        const customerName = String(visit.CustomerName || "").trim();
+
+        if (!customerName) return;
+
+        const customerKey = normalizeText(customerName);
+        const durationMinutes = getDurationMinutes(visit.TimeSpentOnSite);
+
+        if (!hoursByAccountMap.has(customerKey)) {
+          hoursByAccountMap.set(customerKey, {
+            customerName,
+            totalMinutes: 0,
+            totalVisits: 0,
+          });
+        }
+
+        const accountData = hoursByAccountMap.get(customerKey);
+
+        accountData.totalMinutes += durationMinutes;
+        accountData.totalVisits += 1;
       });
 
       periodVisits.forEach((visit) => {
@@ -893,6 +1056,10 @@ const getDashboardData = async (req, res) => {
 
         if (Number.isNaN(createdDate.getTime())) return;
 
+        if (!isWithinExactDateRange(record.CreatedDate, fromDate, toDate)) {
+          return;
+        }
+
         const year = createdDate.getFullYear();
         const month = createdDate.getMonth() + 1;
 
@@ -902,6 +1069,7 @@ const getDashboardData = async (req, res) => {
             month,
             financialYearStart,
             selectedMonths,
+            selectedDateMonthKeys,
           )
         ) {
           return;
@@ -938,6 +1106,60 @@ const getDashboardData = async (req, res) => {
         0,
       );
 
+      // Revenue target for the selected dashboard period
+      // const monthlyTarget = toNumber(employee.MonthlyTargetValue);
+
+      // const periodTarget = monthlyTarget * orderedMonths.length;
+
+      // const revenueAchievementPercentage =
+      //   periodTarget > 0 ? roundToTwo((businessWon / periodTarget) * 100) : 0;
+
+      // Revenue target based on selected dashboard filters
+      const monthlyTarget = toNumber(employee.MonthlyTargetValue);
+      const quarterlyTarget = toNumber(employee.QuarterlyTarget);
+      const annualTarget = toNumber(employee.AnnualTarget);
+
+      let periodTarget = 0;
+
+      if (fromDate && toDate) {
+        periodTarget = monthlyTarget * orderedMonths.length;
+      } else if (selectedQuarter !== "ALL") {
+        periodTarget = quarterlyTarget;
+      } else {
+        periodTarget = annualTarget;
+      }
+
+      const revenueAchievementPercentage =
+        periodTarget > 0
+          ? roundToTwo((businessWon / periodTarget) * 100)
+          : null;
+
+      const score = revenueAchievementPercentage;
+
+      const newPCLCount = employeePCL.filter((record) => {
+        if (!record.CreatedDate) return false;
+
+        const createdDate = new Date(record.CreatedDate);
+
+        if (Number.isNaN(createdDate.getTime())) return false;
+
+        const year = createdDate.getFullYear();
+        const month = createdDate.getMonth() + 1;
+
+        return (
+          isWithinExactDateRange(record.CreatedDate, fromDate, toDate) &&
+          isWithinSelectedPeriod(
+            year,
+            month,
+            financialYearStart,
+            selectedMonths,
+            selectedDateMonthKeys,
+          )
+        );
+      }).length;
+
+      const quotationsGenerated = getDistinctQuotationCount(periodCommercials);
+
       const approvedRecords = periodCommercials.filter(
         (record) => normalizeText(record.Status) === "approved",
       );
@@ -949,6 +1171,14 @@ const getDashboardData = async (req, res) => {
       const clinchedQuotationCount = getDistinctQuotationCount(
         clinchedPeriodRecords,
       );
+
+      const wins = new Set(
+        clinchedPeriodRecords
+          .map((record) => normalizeText(record.Customer))
+          .filter(Boolean),
+      ).size;
+
+      const lost = 0;
 
       const conversionPercentage =
         raisedQuotationCount > 0
@@ -1012,8 +1242,6 @@ const getDashboardData = async (req, res) => {
           monthData.revenue += employeeMonthlyRevenue[key] || 0;
         }
       });
-
-      const monthlyTarget = toNumber(employee.MonthlyTargetValue);
 
       orderedMonths.forEach((month) => {
         const monthData = monthlyTeamRevenue.find(
@@ -1097,22 +1325,72 @@ const getDashboardData = async (req, res) => {
         }
       }
 
+      // watchlist.push({
+      //   employeeRegNo: employee.EmployeeRegNo,
+      //   employeeName: employee.EmployeeName,
+      //   visits: periodVisits.length,
+      //   hours: roundToTwo(visitHours),
+      //   hoursPerVisit:
+      //     periodVisits.length > 0
+      //       ? roundToTwo(visitHours / periodVisits.length)
+      //       : 0,
+      //   business: roundToTwo(businessInLakhs),
+      //   approved: approvedQuotationCount,
+      //   totalQuotations: raisedQuotationCount,
+      //   clinchedQuotations: clinchedQuotationCount,
+      //   conversionPercentage,
+      //   qoq,
+      //   trendDirection,
+      //   trend: orderedMonths.map((month) => {
+      //     const year = getPeriodYear(month, financialYearStart);
+      //     const key = `${year}-${String(month).padStart(2, "0")}`;
+
+      //     return {
+      //       month: MONTH_NAMES[month - 1],
+      //       revenue: roundToTwo((employeeMonthlyRevenue[key] || 0) / 100000),
+      //     };
+      //   }),
+      //   signal,
+      // });
+
       watchlist.push({
         employeeRegNo: employee.EmployeeRegNo,
         employeeName: employee.EmployeeName,
+
         visits: periodVisits.length,
         hours: roundToTwo(visitHours),
+
+        ulmPercentage:
+          employee.ULM_Percentage === null ||
+          employee.ULM_Percentage === undefined
+            ? null
+            : toNumber(employee.ULM_Percentage),
+
+        revenue: roundToTwo(businessWon),
+        target: roundToTwo(periodTarget),
+        revenueAchievementPercentage,
+        score,
+        newPCLs: newPCLCount,
+        quotations: quotationsGenerated,
+
+        wins,
+        clinched: clinchedQuotationCount,
+        lost,
+
         hoursPerVisit:
           periodVisits.length > 0
             ? roundToTwo(visitHours / periodVisits.length)
             : 0,
+
         business: roundToTwo(businessInLakhs),
         approved: approvedQuotationCount,
         totalQuotations: raisedQuotationCount,
         clinchedQuotations: clinchedQuotationCount,
         conversionPercentage,
+
         qoq,
         trendDirection,
+
         trend: orderedMonths.map((month) => {
           const year = getPeriodYear(month, financialYearStart);
           const key = `${year}-${String(month).padStart(2, "0")}`;
@@ -1122,6 +1400,7 @@ const getDashboardData = async (req, res) => {
             revenue: roundToTwo((employeeMonthlyRevenue[key] || 0) / 100000),
           };
         }),
+
         signal,
       });
 
@@ -1141,6 +1420,134 @@ const getDashboardData = async (req, res) => {
     });
 
     watchlist.sort((a, b) => b.business - a.business);
+
+    const selectedRegNos = new Set(
+      selectedEmployees.map((employee) =>
+        normalizeText(employee.EmployeeRegNo),
+      ),
+    );
+
+    const funnelLeads = pclRecords.filter((record) => {
+      if (!selectedRegNos.has(normalizeText(record.RegNo))) return false;
+
+      if (!record.CreatedDate) return false;
+
+      const date = new Date(record.CreatedDate);
+
+      if (Number.isNaN(date.getTime())) return false;
+
+      const opportunityStage = String(record.OpportunityStages || "").trim();
+
+      return (
+        isWithinExactDateRange(record.CreatedDate, fromDate, toDate) &&
+        isWithinSelectedPeriod(
+          date.getFullYear(),
+          date.getMonth() + 1,
+          financialYearStart,
+          selectedMonths,
+          selectedDateMonthKeys,
+        ) &&
+        /(^|[,;]\s*)lead(\s*[,;]|$)/i.test(opportunityStage)
+      );
+    });
+
+    // const funnelVisits = checkIns.filter((visit) => {
+    //   if (!selectedRegNos.has(normalizeText(visit.RegNo))) return false;
+
+    //   const period = getVisitMonthYear(visit.VisitDate);
+
+    //   return (
+    //     period &&
+    //     isWithinSelectedPeriod(
+    //       period.year,
+    //       period.month,
+    //       financialYearStart,
+    //       selectedMonths,
+    //       selectedDateMonthKeys,
+    //     )
+    //   );
+    // });
+
+    const funnelVisits = checkIns.filter((visit) => {
+      if (!selectedRegNos.has(normalizeText(visit.RegNo))) return false;
+
+      const period = getVisitMonthYear(visit.VisitDate);
+
+      return (
+        period &&
+        isWithinExactDateRange(visit.VisitDate, fromDate, toDate) &&
+        isWithinSelectedPeriod(
+          period.year,
+          period.month,
+          financialYearStart,
+          selectedMonths,
+          selectedDateMonthKeys,
+        )
+      );
+    });
+
+    const funnelAccountsVisited = new Set(
+      funnelVisits
+        .map((visit) => normalizeText(visit.CustomerName))
+        .filter(Boolean),
+    );
+
+    const funnelCommercials = commercials.filter((record) => {
+      if (!selectedRegNos.has(normalizeText(record.EmployeeRegNo))) {
+        return false;
+      }
+
+      const period = getCommercialMonthYear(
+        record,
+        "CreatedMonth",
+        "CreatedYear",
+      );
+
+      return (
+        period &&
+        isWithinSelectedPeriod(
+          period.year,
+          period.month,
+          financialYearStart,
+          selectedMonths,
+          selectedDateMonthKeys,
+        )
+      );
+    });
+
+    const funnelClinchedRecords = commercials.filter((record) => {
+      if (
+        !selectedRegNos.has(normalizeText(record.EmployeeRegNo)) ||
+        normalizeText(record.Status) !== "clinched"
+      ) {
+        return false;
+      }
+
+      const date = getClinchedDate(record);
+
+      return (
+        date &&
+        isWithinSelectedPeriod(
+          date.getFullYear(),
+          date.getMonth() + 1,
+          financialYearStart,
+          selectedMonths,
+          selectedDateMonthKeys,
+        )
+      );
+    });
+
+    const leadToWinFunnel = {
+      leadsLogged: funnelLeads.length,
+      accountsVisited: funnelAccountsVisited.size,
+      quotationsRaised: getDistinctQuotationCount(funnelCommercials),
+      quotationsApproved: getDistinctQuotationCount(
+        funnelCommercials.filter(
+          (record) => normalizeText(record.Status) === "approved",
+        ),
+      ),
+      quotationsClinched: getDistinctQuotationCount(funnelClinchedRecords),
+    };
 
     // const monthlyBusinessTrend = monthlyTeamRevenue.map(
     //   (item, index, array) => {
@@ -1185,6 +1592,27 @@ const getDashboardData = async (req, res) => {
       (a, b) => b.allLeads - a.allLeads,
     );
 
+    const hoursOnSiteByAccount = Array.from(hoursByAccountMap.values())
+      .map((account) => ({
+        customerName: account.customerName,
+
+        totalHours: roundToTwo(account.totalMinutes / 60),
+
+        totalVisits: account.totalVisits,
+
+        averageHoursPerVisit:
+          account.totalVisits > 0
+            ? roundToTwo(account.totalMinutes / 60 / account.totalVisits)
+            : 0,
+
+        averageMinutesPerVisit:
+          account.totalVisits > 0
+            ? roundToTwo(account.totalMinutes / account.totalVisits)
+            : 0,
+      }))
+      .sort((a, b) => b.totalHours - a.totalHours)
+      .slice(0, 12);
+
     const totalHours = totalVisitMinutes / 60;
 
     const managementDashboard = {
@@ -1216,6 +1644,9 @@ const getDashboardData = async (req, res) => {
           employeeRegNo: employee.EmployeeRegNo,
           employeeName: employee.EmployeeName,
         })),
+
+        fromDate: req.query.fromDate || null,
+        toDate: req.query.toDate || null,
       },
 
       kpis: {
@@ -1239,6 +1670,10 @@ const getDashboardData = async (req, res) => {
       monthlyBusinessTrend,
 
       monthlyActivityTrend,
+
+      leadToWinFunnel,
+
+      hoursOnSiteByAccount,
 
       leadsByIndustry,
 

@@ -1,0 +1,348 @@
+
+.monthly-report-page {
+  padding: 24px;
+  color: #ffffff;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==============================
+   PAGE HEADER
+================================= */
+
+.monthly-report-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.report-heading {
+  display: flex;
+  flex-direction: column !important;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+}
+
+.report-heading h2 {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: #FFD700 !important;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.report-heading .report-employee-heading {
+  display: block;
+  width: 100%;
+  margin: 0 !important;
+  color: #FFD700 !important;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.report-heading .report-generated-heading {
+  display: block;
+  width: 100%;
+  margin: 0 !important;
+  color: #FFD700 !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.report-back-btn {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: 1px solid #FFD700;
+  border-radius: 7px;
+  background: #1f2937;
+  color: #FFD700;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-back-btn:hover {
+  background: #374151;
+}
+
+/* ==============================
+   MONTH AND YEAR FILTERS
+================================= */
+
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.report-filters div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-filters label {
+  color: #FFD700;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.report-filters select {
+  min-width: 150px;
+  padding: 9px 12px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #ffffff;
+  outline: none;
+}
+
+/* ==============================
+   EMPLOYEE INFORMATION
+================================= */
+
+.report-employee-info {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+  margin-bottom: 24px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 10px;
+}
+
+.report-employee-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.report-employee-info span {
+  color: #FFD700;
+  font-size: 13px;
+}
+
+.report-employee-info strong {
+  overflow-wrap: anywhere;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+/* ==============================
+   SECTION HEADINGS
+================================= */
+
+.report-section-title {
+  margin: 28px 0 14px;
+  color: #FFD700;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ==============================
+   KPI CARDS
+================================= */
+
+.report-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.report-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 110px;
+  padding: 18px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.report-kpi-card span {
+  color: #FFD700;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.report-kpi-card strong {
+  color: #ffffff;
+  font-size: 25px;
+}
+
+.report-kpi-card small {
+  color: #d1d5db;
+  font-size: 12px;
+}
+
+/* ==============================
+   TABLES
+================================= */
+
+.report-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 9px;
+}
+
+.report-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+.report-table th,
+.report-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #374151;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* Table headings in golden yellow */
+
+.report-table th,
+.report-table thead th {
+  background: #1f2937 !important;
+  color: #FFD700 !important;
+  font-weight: 700;
+  font-size: 14px;
+  border-bottom: 2px solid #FFD700;
+}
+
+/* Table data */
+
+.report-table td {
+  color: #ffffff;
+  background: #1f2937;
+}
+
+.report-table tbody tr:hover td {
+  background: #374151;
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* FY Trend table */
+
+.trend-table {
+  min-width: 900px;
+}
+
+.trend-table th:not(:first-child),
+.trend-table td:not(:first-child) {
+  text-align: center;
+}
+
+/* ==============================
+   LOADING AND ERROR MESSAGES
+================================= */
+
+.report-message {
+  padding: 24px 0;
+  color: #FFD700;
+}
+
+.report-error {
+  padding: 14px;
+  color: #fca5a5;
+  background: #450a0a;
+  border: 1px solid #991b1b;
+  border-radius: 7px;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 900px) {
+  .report-employee-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .monthly-report-page {
+    padding: 14px;
+  }
+
+  .monthly-report-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .report-heading {
+    width: 100%;
+  }
+
+  .report-heading h2 {
+    font-size: 21px;
+  }
+
+  .report-heading .report-employee-heading {
+    font-size: 16px;
+  }
+
+  .report-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-employee-info {
+    grid-template-columns: 1fr;
+  }
+
+  .report-filters {
+    width: 100%;
+  }
+
+  .report-filters select {
+    min-width: 130px;
+  }
+}
+
+.report-export-btn {
+  align-self: flex-end;
+  padding: 10px 18px;
+  border: 1px solid #FFD700;
+  border-radius: 7px;
+  background: #FFD700;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.report-export-btn:hover {
+  background: #e6c200;
+  border-color: #e6c200;
+}
+
+.report-export-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

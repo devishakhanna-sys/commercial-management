@@ -14,6 +14,7 @@ const performanceReportRoutes = require("./routes/performanceReportRoutes");
 const templateRoutes = require("./routes/templateRoutes");
 const powerpointRoutes = require("./routes/powerpointRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const monthlyReportCardRoutes = require("./routes/monthlyReportCardRoutes");
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use("/api/performance-report", performanceReportRoutes);
 app.use("/api/templates", templateRoutes);
 app.use("/api/powerpoint", powerpointRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/monthly-report-card", monthlyReportCardRoutes);
 
 app.get("/", (req, res) => {
   res.json({

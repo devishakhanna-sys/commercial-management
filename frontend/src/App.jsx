@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import UploadExcel from "./pages/UploadExcel";
 import DownloadPPT from "./pages/DownloadPPT";
 import Overview from "./pages/Overview";
+import MonthlyReportCard from "./pages/MonthlyReportCard";
 
 import "./App.css";
 
@@ -24,6 +25,10 @@ function AppLayout() {
             <Route path="/upload-excel" element={<UploadExcel />} />
              <Route path="/download-ppt" element={<DownloadPPT />} />
              <Route path="/overview" element={<Overview />} />
+             <Route
+  path="/monthly-report-card/:regNo"
+  element={<MonthlyReportCard />}
+/>
             <Route path="*" element={<Navigate to="/" replace />} />
            
           </Routes>
