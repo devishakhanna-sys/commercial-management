@@ -24,10 +24,48 @@ const formatCurrency = (value) =>
 const formatDate = (value) => {
   if (!value) return "—";
 
+  // Handle date strings such as M/D/YYYY or MM/DD/YYYY
+  const slashMatch = String(value).match(
+    /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+  );
+
+  if (slashMatch) {
+    const [, month, day, year] = slashMatch;
+
+    return `${day.padStart(2, "0")}-${month.padStart(2, "0")}-${year}`;
+  }
+
+  // Handle date strings such as DD-MM-YYYY
+  const dashMatch = String(value).match(
+    /^(\d{1,2})-(\d{1,2})-(\d{4})$/
+  );
+
+  if (dashMatch) {
+    const [, day, month, year] = dashMatch;
+
+    return `${day.padStart(2, "0")}-${month.padStart(2, "0")}-${year}`;
+  }
+
+  // Handle ISO date strings such as YYYY-MM-DD or timestamps
+  const isoMatch = String(value).match(
+    /^(\d{4})-(\d{2})-(\d{2})/
+  );
+
+  if (isoMatch) {
+    const [, year, month, day] = isoMatch;
+
+    return `${day}-${month}-${year}`;
+  }
+
   const date = new Date(value);
+
   if (Number.isNaN(date.getTime())) return value;
 
-  return date.toLocaleDateString("en-IN");
+  return [
+    String(date.getDate()).padStart(2, "0"),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    date.getFullYear(),
+  ].join("-");
 };
 
 function MonthlyReportCard() {
