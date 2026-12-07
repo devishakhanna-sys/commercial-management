@@ -227,7 +227,8 @@ const getMonthlyReportCard = async (req, res) => {
           CustomerName,
           MeetingNo,
           Mode,
-          VisitDate
+          VisitDate,
+          TimeSpentOnSite
         FROM CommercialManagementDB.dbo.CheckInData
         WHERE LTRIM(RTRIM(RegNo)) = LTRIM(RTRIM(@regNo))
       `);
@@ -262,6 +263,23 @@ const getMonthlyReportCard = async (req, res) => {
       (total, record) => total + toNumber(record.TotalMonthlyRevenue),
       0,
     );
+
+    // Customer-wise clinched business for the selected month.
+    // Aggregate multiple clinched quotations belonging to the same customer.
+    const clinchedBusinessByCustomer = new Map();
+
+    monthlyClinchedRecords.forEach((record) => {
+      const customerKey = normalizeText(record.Customer);
+
+      if (!customerKey) return;
+
+      const existingValue = clinchedBusinessByCustomer.get(customerKey) || 0;
+
+      clinchedBusinessByCustomer.set(
+        customerKey,
+        existingValue + toNumber(record.TotalMonthlyRevenue),
+      );
+    });
 
     const monthlyTarget = toNumber(employee.MonthlyTargetValue);
 
@@ -304,7 +322,6 @@ const getMonthlyReportCard = async (req, res) => {
       };
     });
 
-    // FY trend from April through the selected month.
     const fiscalMonths = getFiscalMonths(month, year);
 
     const fyTrend = fiscalMonths.map((period) => {
@@ -361,19 +378,67 @@ const getMonthlyReportCard = async (req, res) => {
         quotations: getDistinctQuotationCount(periodQuotations),
         clinched: getDistinctQuotationCount(periodClinched),
 
-        // Pending confirmation of the business definition.
         clientsLost: 0,
       };
     });
 
+    // const clientVisitRows = monthlyVisits
+    //   .sort((a, b) => new Date(a.VisitDate) - new Date(b.VisitDate))
+    //   .map((record) => ({
+    //     date: formatDate(record.VisitDate),
+    //     customer: record.CustomerName || "—",
+    //     meeting: record.MeetingNo || "—",
+    //     type: record.Mode || "—",
+    //   }));
+
+    const assignedClinchedCustomers = new Set();
+
     const clientVisitRows = monthlyVisits
       .sort((a, b) => new Date(a.VisitDate) - new Date(b.VisitDate))
-      .map((record) => ({
-        date: formatDate(record.VisitDate),
-        customer: record.CustomerName || "—",
-        meeting: record.MeetingNo || "—",
-        type: record.Mode || "—",
-      }));
+      .map((record) => {
+        const customerKey = normalizeText(record.CustomerName);
+
+        let clinchedBusiness = 0;
+
+        // Assign the customer's clinched business only to their first visit.
+        if (customerKey && !assignedClinchedCustomers.has(customerKey)) {
+          clinchedBusiness = clinchedBusinessByCustomer.get(customerKey) || 0;
+
+          assignedClinchedCustomers.add(customerKey);
+        }
+
+        return {
+          checkInID: record.CheckInID,
+          date: formatDate(record.VisitDate),
+          customer: record.CustomerName || "—",
+          meeting: record.MeetingNo || "—",
+          type: record.Mode || "—",
+          timeSpent: record.TimeSpentOnSite || "—",
+          clinchedBusiness: Number(clinchedBusiness.toFixed(2)),
+        };
+      });
+
+    monthlyClinchedRecords.forEach((record) => {
+      const customerKey = normalizeText(record.Customer);
+
+      if (!customerKey || assignedClinchedCustomers.has(customerKey)) {
+        return;
+      }
+
+      const clinchedBusiness = clinchedBusinessByCustomer.get(customerKey) || 0;
+
+      clientVisitRows.push({
+        checkInID: `clinched-${record.CommercialID}`,
+        date: "—",
+        customer: record.Customer || "—",
+        meeting: "—",
+        type: "—",
+        timeSpent: "—",
+        clinchedBusiness: Number(clinchedBusiness.toFixed(2)),
+      });
+
+      assignedClinchedCustomers.add(customerKey);
+    });
 
     const pclRows = monthlyPCLs
       .sort((a, b) => new Date(a.CreatedDate) - new Date(b.CreatedDate))

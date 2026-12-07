@@ -163,15 +163,34 @@ const exportToExcel = () => {
   ];
 
   // 3. Client Visits
-  const visitsData = [
-    ["Date", "Customer", "Meeting", "Type"],
-    ...clientVisits.map(item => [
-      item.date || "—",
-      item.customer || "—",
-      item.meeting || "—",
-      item.type || "—",
-    ]),
-  ];
+  // const visitsData = [
+  //   ["Date", "Customer", "Meeting", "Type"],
+  //   ...clientVisits.map(item => [
+  //     item.date || "—",
+  //     item.customer || "—",
+  //     item.meeting || "—",
+  //     item.type || "—",
+  //   ]),
+  // ];
+  // 3. Client Visits
+const visitsData = [
+  [
+    "Date",
+    "Customer",
+    "Meeting",
+    "Type",
+    "Time Spent",
+    "Clinched Business",
+  ],
+  ...clientVisits.map(item => [
+    item.date || "—",
+    item.customer || "—",
+    item.meeting || "—",
+    item.type || "—",
+    item.timeSpent || "—",
+    Number(item.clinchedBusiness || 0),
+  ]),
+];
 
   // 4. New PCLs
   const pclData = [
@@ -438,6 +457,8 @@ const exportToExcel = () => {
                   <th>Customer</th>
                   <th>Meeting</th>
                   <th>Type</th>
+                   <th>Time Spent</th>
+    <th>Clinched Business</th>
                 </tr>
               </thead>
               <tbody>
@@ -448,11 +469,13 @@ const exportToExcel = () => {
                       <td>{item.customer || "—"}</td>
                       <td>{item.meeting || "—"}</td>
                       <td>{item.type || "—"}</td>
+                         <td>{item.timeSpent || "—"}</td>
+    <td>{formatCurrency(item.clinchedBusiness || 0)}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="4">No client visits found.</td>
+                    <td colSpan="6">No client visits found.</td>
                   </tr>
                 )}
               </tbody>
