@@ -52,7 +52,7 @@ function App() {
   };
 
   return (
-    <BrowserRouter>
+      <BrowserRouter basename="/commertial">
       <AppLayout theme={theme} toggleTheme={toggleTheme} />
     </BrowserRouter>
   );

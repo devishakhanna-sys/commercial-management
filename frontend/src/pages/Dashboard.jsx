@@ -1294,6 +1294,132 @@ const cumulativeBusinessTrend = (monthlyBusinessTrend || []).reduce(
   </div>
 )}
 
+<section className="bd-panel bd-annual-summary">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Annual Performance Summary</h2>
+      <p>BD-wise targets and deployment details</p>
+    </div>
+  </div>
+
+  <div className="bd-table-wrapper">
+    <table className="bd-table bd-annual-summary-table">
+      <thead>
+        <tr>
+          <th>BD Name</th>
+          <th>Employee Reg No</th>
+          <th>Parameter</th>
+          <th>Qtr-1</th>
+          <th>Qtr-2</th>
+          <th>Qtr-3</th>
+          <th>Qtr-4</th>
+          <th>Annual Target (Cumulative)</th>
+          <th>Deployment Location</th>
+          <th>ULM %</th>
+          <th>Vertical</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {employeeProfiles.map((profile) => {
+          const employee = profile.employee || profile;
+          console.log("Annual Summary Profile:", profile);
+console.log("Annual Summary Employee:", employee);
+
+          // const monthlyTarget = Number(
+          //   employee.MonthlyTargetValue ??
+          //   employee.monthlyTargetValue ??
+          //   0
+          // );
+
+          const monthlyTarget = Number(
+  employee.MonthlyTargetValue ??
+  employee.monthlyTargetValue ??
+  employee.monthlyTarget ??
+  0
+);
+
+          const quarterlyTarget = Number(
+            employee.QuarterlyTarget ??
+            employee.quarterlyTarget ??
+            0
+          );
+
+          const annualTarget = Number(
+            employee.AnnualTarget ??
+            employee.annualTarget ??
+            0
+          );
+
+          const regNo =
+            employee.EmployeeRegNo ||
+            employee.employeeRegNo ||
+            employee.regNo;
+
+          return (
+            <tr key={regNo}>
+              <td>
+                {employee.EmployeeName ||
+                  employee.employeeName ||
+                  "—"}
+              </td>
+
+              <td>{regNo || "—"}</td>
+
+              {/* <td>
+                Magic Number — Value (
+                ₹{(monthlyTarget / 100000).toFixed(2)}
+                {" "}Lakhs/Month)
+              </td> */}
+
+             <td>
+  Magic Number — Value (
+  ₹{(monthlyTarget / 100000).toFixed(2)} Lakhs/Month
+  )
+</td>
+
+              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+
+              <td>{formatLakhs(annualTarget / 100000)}</td>
+
+              <td>
+                {employee.DeploymentLocation ||
+                  employee.deploymentLocation ||
+                  "—"}
+              </td>
+
+              <td>
+                {employee.ULM_Percentage ??
+                  employee.ulmPercentage ??
+                  "—"}
+                {(employee.ULM_Percentage ??
+                  employee.ulmPercentage) != null ? "%" : ""}
+              </td>
+
+              <td>
+                {employee.Vertical ||
+                  employee.vertical ||
+                  "—"}
+              </td>
+            </tr>
+          );
+        })}
+
+        {employeeProfiles.length === 0 && (
+          <tr>
+            <td colSpan="11" className="bd-empty">
+              No employee records found.
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <section className="bd-panel bd-monthly-performance">
   <div className="bd-panel-heading">
     <div>
@@ -1443,7 +1569,10 @@ const cumulativeBusinessTrend = (monthlyBusinessTrend || []).reduce(
 
                 <div className="bd-monthly-card achievement">
                   <span>Achievement (Revenue)</span>
-                  <strong>{formatRupees(monthlyRevenue)}</strong>
+                  {/* <strong>{formatRupees(monthlyRevenue)}</strong> */}
+                  <strong className="achievement-blink">
+  {formatRupees(monthlyRevenue)}
+</strong>
 
                   {monthlyAchievementPercent !== null &&
                     monthlyAchievementPercent !== undefined && (
@@ -1453,14 +1582,32 @@ const cumulativeBusinessTrend = (monthlyBusinessTrend || []).reduce(
                     )}
                 </div>
 
-                <div
+                {/* <div
                   className={`bd-monthly-card ${monthlyDifference.status}`}
                 >
                   <span>{monthlyDifference.label}</span>
                   <strong>
                     {formatRupees(monthlyDifference.value)}
                   </strong>
-                </div>
+                </div> */}
+
+                <div
+  className={`bd-monthly-card ${monthlyDifference.status}`}
+>
+  <span>{monthlyDifference.label}</span>
+  <strong
+    className={
+      monthlyDifference.status === "shortfall"
+        ? "shortfall-blink"
+        : monthlyDifference.status === "achievement"
+        ? "achievement-blink"
+        : ""
+    }
+  >
+    {monthlyDifference.status === "shortfall" ? "-" : ""}
+    {formatRupees(Math.abs(monthlyDifference.value))}
+  </strong>
+</div>
                 
               </div>
                <div className="bd-magic-number-box">

@@ -1389,3 +1389,215 @@
   color: #0f172a;
 }
 
+/* Shortfall blinking red */
+.shortfall-blink {
+  color: #dc2626 !important;
+  animation: shortfallPulse 1s infinite;
+  font-weight: 700;
+}
+
+@keyframes shortfallPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Achievement blinking green */
+.achievement-blink {
+  color: #16a34a !important;
+  animation: achievementPulse 1s infinite;
+  font-weight: 700;
+}
+
+@keyframes achievementPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+
+/* ==========================================
+   ANNUAL PERFORMANCE SUMMARY
+   DARK MODE (DEFAULT)
+========================================== */
+
+.bd-annual-summary {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.bd-annual-summary .bd-panel-heading {
+  margin-bottom: 18px;
+}
+
+.bd-annual-summary .bd-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #263244;
+  border-radius: 8px;
+}
+
+.bd-annual-summary-table {
+  width: 100%;
+  min-width: 1460px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* Table headings */
+
+.bd-annual-summary-table th {
+  padding: 14px 10px;
+  background: #1f2937;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  border-bottom: 1px solid #374151;
+}
+
+/* Table data */
+
+.bd-annual-summary-table td {
+  padding: 14px 10px;
+  color: #e2e8f0;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid #263244;
+}
+
+/* Column widths */
+
+.bd-annual-summary-table th:nth-child(1),
+.bd-annual-summary-table td:nth-child(1) {
+  width: 150px;
+}
+
+.bd-annual-summary-table th:nth-child(2),
+.bd-annual-summary-table td:nth-child(2) {
+  width: 150px;
+}
+
+.bd-annual-summary-table th:nth-child(3),
+.bd-annual-summary-table td:nth-child(3) {
+  width: 250px;
+}
+
+.bd-annual-summary-table th:nth-child(4),
+.bd-annual-summary-table td:nth-child(4),
+.bd-annual-summary-table th:nth-child(5),
+.bd-annual-summary-table td:nth-child(5),
+.bd-annual-summary-table th:nth-child(6),
+.bd-annual-summary-table td:nth-child(6),
+.bd-annual-summary-table th:nth-child(7),
+.bd-annual-summary-table td:nth-child(7) {
+  width: 90px;
+  text-align: center;
+}
+
+.bd-annual-summary-table th:nth-child(8),
+.bd-annual-summary-table td:nth-child(8) {
+  width: 170px;
+  text-align: center;
+}
+
+.bd-annual-summary-table th:nth-child(9),
+.bd-annual-summary-table td:nth-child(9) {
+  width: 180px;
+}
+
+.bd-annual-summary-table th:nth-child(10),
+.bd-annual-summary-table td:nth-child(10) {
+  width: 80px;
+  text-align: center;
+}
+
+.bd-annual-summary-table th:nth-child(11),
+.bd-annual-summary-table td:nth-child(11) {
+  width: 120px;
+}
+
+/* Row hover */
+
+.bd-annual-summary-table tbody tr:hover td {
+  background: #1f2937;
+}
+
+.bd-annual-summary-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================
+   ANNUAL PERFORMANCE SUMMARY
+   LIGHT MODE
+========================================== */
+
+.app-layout[data-theme="light"] .bd-annual-summary .bd-table-wrapper {
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .bd-annual-summary-table th {
+  background: #f1f5f9;
+  color: #334155;
+  border-bottom-color: #cbd5e1;
+}
+
+.app-layout[data-theme="light"] .bd-annual-summary-table td {
+  background: #ffffff;
+  color: #334155;
+  border-bottom-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .bd-annual-summary-table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.app-layout[data-theme="light"] .bd-annual-summary-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 768px) {
+  .bd-annual-summary {
+    padding: 15px;
+  }
+
+  .bd-annual-summary .bd-panel-heading {
+    margin-bottom: 14px;
+  }
+
+  .bd-annual-summary-table {
+    min-width: 1460px;
+  }
+
+  .bd-annual-summary-table th,
+  .bd-annual-summary-table td {
+    padding: 11px 9px;
+    font-size: 11px;
+  }
+}
+
+

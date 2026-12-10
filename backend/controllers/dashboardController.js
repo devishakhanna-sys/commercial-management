@@ -251,7 +251,9 @@ const getDashboardData = async (req, res) => {
         MonthlyTargetValue,
         QuarterlyTarget,
         AnnualTarget,
-        ULM_Percentage
+        ULM_Percentage,
+          DeploymentLocation,
+    Vertical
       FROM CommercialManagementDB.dbo.EmployeeMaster
       ORDER BY EmployeeName
     `);
@@ -603,6 +605,23 @@ const getDashboardData = async (req, res) => {
       const neededPerMonth = Math.max(annualTarget - businessWonAprOct, 0) / 5;
 
       return {
+        // employee: {
+        //   employeeRegNo: employee.EmployeeRegNo,
+        //   employeeName: employee.EmployeeName,
+        //   salesManager: employee.SalesManager,
+        //   designation: employee.Designation,
+        //   region: employee.Region,
+        //   branch: employee.Branch,
+        //   deploymentLocation: employee.Branch,
+        //   doj: employee.DOJ,
+        //   tenure: employee.Tenure,
+        //   workingStatus: employee.WorkingStatus,
+        //   monthlyTarget,
+        //   quarterlyTarget: toNumber(employee.QuarterlyTarget),
+        //   annualTarget,
+        //   ulmPercentage: employee.ULM_Percentage,
+        //   vertical: employee.Vertical,
+        // },
         employee: {
           employeeRegNo: employee.EmployeeRegNo,
           employeeName: employee.EmployeeName,
@@ -610,12 +629,18 @@ const getDashboardData = async (req, res) => {
           designation: employee.Designation,
           region: employee.Region,
           branch: employee.Branch,
+          deploymentLocation: employee.DeploymentLocation,
           doj: employee.DOJ,
           tenure: employee.Tenure,
           workingStatus: employee.WorkingStatus,
           monthlyTarget,
           quarterlyTarget: toNumber(employee.QuarterlyTarget),
           annualTarget,
+          ulmPercentage:
+            employee.ULM_Percentage == null
+              ? null
+              : toNumber(employee.ULM_Percentage),
+          vertical: employee.Vertical,
         },
 
         kpis: {
