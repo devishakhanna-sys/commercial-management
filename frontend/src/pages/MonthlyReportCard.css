@@ -6,9 +6,7 @@
   box-sizing: border-box;
 }
 
-/* ==============================
-   PAGE HEADER
-================================= */
+
 
 .monthly-report-header {
   display: flex;
@@ -75,9 +73,7 @@
   background: #374151;
 }
 
-/* ==============================
-   MONTH AND YEAR FILTERS
-================================= */
+
 
 .report-filters {
   display: flex;
@@ -108,9 +104,7 @@
   outline: none;
 }
 
-/* ==============================
-   EMPLOYEE INFORMATION
-================================= */
+
 
 .report-employee-info {
   display: grid;
@@ -141,9 +135,7 @@
   font-size: 14px;
 }
 
-/* ==============================
-   SECTION HEADINGS
-================================= */
+
 
 .report-section-title {
   margin: 28px 0 14px;
@@ -152,9 +144,7 @@
   font-weight: 700;
 }
 
-/* ==============================
-   KPI CARDS
-================================= */
+
 
 .report-kpi-grid {
   display: grid;
@@ -190,9 +180,7 @@
   font-size: 12px;
 }
 
-/* ==============================
-   TABLES
-================================= */
+
 
 .report-table-wrapper {
   width: 100%;
@@ -217,7 +205,7 @@
   font-size: 13px;
 }
 
-/* Table headings in golden yellow */
+
 
 .report-table th,
 .report-table thead th {
@@ -228,7 +216,7 @@
   border-bottom: 2px solid #FFD700;
 }
 
-/* Table data */
+
 
 .report-table td {
   color: #ffffff;
@@ -243,7 +231,7 @@
   border-bottom: none;
 }
 
-/* FY Trend table */
+
 
 .trend-table {
   min-width: 900px;
@@ -254,9 +242,7 @@
   text-align: center;
 }
 
-/* ==============================
-   LOADING AND ERROR MESSAGES
-================================= */
+
 
 .report-message {
   padding: 24px 0;
@@ -271,9 +257,7 @@
   border-radius: 7px;
 }
 
-/* ==============================
-   RESPONSIVE DESIGN
-================================= */
+
 
 @media (max-width: 900px) {
   .report-employee-info {
@@ -345,4 +329,123 @@
 .report-export-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+
+
+
+.app-layout[data-theme="light"] .monthly-report-page {
+  color: #0f172a;
+}
+
+
+.app-layout[data-theme="light"] .report-heading h2,
+.app-layout[data-theme="light"] .report-heading .report-employee-heading,
+.app-layout[data-theme="light"] .report-heading .report-generated-heading {
+  color: #1e40af !important;
+}
+
+
+.app-layout[data-theme="light"] .report-back-btn {
+  background: #ffffff;
+  color: #1e40af;
+  border-color: #2563eb;
+}
+
+.app-layout[data-theme="light"] .report-back-btn:hover {
+  background: #eff6ff;
+}
+
+
+.app-layout[data-theme="light"] .report-filters label {
+  color: #1e40af;
+}
+
+.app-layout[data-theme="light"] .report-filters select {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+
+.app-layout[data-theme="light"] .report-employee-info {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .report-employee-info span {
+  color: #1e40af;
+}
+
+.app-layout[data-theme="light"] .report-employee-info strong {
+  color: #0f172a;
+}
+
+
+.app-layout[data-theme="light"] .report-section-title {
+  color: #1e40af;
+}
+
+
+.app-layout[data-theme="light"] .report-kpi-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .report-kpi-card span {
+  color: #1e40af;
+}
+
+.app-layout[data-theme="light"] .report-kpi-card strong {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .report-kpi-card small {
+  color: #64748b;
+}
+
+
+.app-layout[data-theme="light"] .report-table-wrapper {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .report-table th,
+.app-layout[data-theme="light"] .report-table thead th {
+  background: #eff6ff !important;
+  color: #1e40af !important;
+  border-bottom-color: #bfdbfe;
+}
+
+.app-layout[data-theme="light"] .report-table td {
+  background: #ffffff;
+  color: #334155;
+  border-bottom-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .report-table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+
+.app-layout[data-theme="light"] .report-message {
+  color: #1e40af;
+}
+
+.app-layout[data-theme="light"] .report-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+
+.app-layout[data-theme="light"] .report-export-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.app-layout[data-theme="light"] .report-export-btn:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
 }

@@ -358,7 +358,7 @@
   line-height: 1.5;
 }
 
-/* Excel Download Buttons */
+
 
 .dashboard-download-btn {
   padding: 10px 14px;
@@ -387,7 +387,7 @@
   cursor: not-allowed;
 }
 
-/* Performance Comparison */
+
 
 .chart-placeholder {
   min-height: 230px;
@@ -738,7 +738,7 @@
   flex-shrink: 0;
 }
 
-/* GOOD VS BAD SCORECARD - ANIMATED DOTTED LINES */
+
 
 @keyframes scorecardLinePulse {
   0%,
@@ -760,6 +760,205 @@
     animation: none;
   }
 }
+
+
+
+
+
+.app-layout[data-theme="light"] .dashboard-page {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .dashboard-heading h2,
+.app-layout[data-theme="light"] .dashboard-section > h3,
+.app-layout[data-theme="light"] .filter-section-heading h3,
+.app-layout[data-theme="light"] .report-heading h3,
+.app-layout[data-theme="light"] .view-card h4 {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .dashboard-heading p,
+.app-layout[data-theme="light"] .performance-card-footer,
+.app-layout[data-theme="light"] .performance-card p,
+.app-layout[data-theme="light"] .filter-section-heading p,
+.app-layout[data-theme="light"] .view-card p {
+  color: #64748b;
+}
+
+
+
+.app-layout[data-theme="light"] .performance-card,
+.app-layout[data-theme="light"] .dashboard-section,
+.app-layout[data-theme="light"] .view-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .performance-card:hover {
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+
+
+.app-layout[data-theme="light"] .revenue-card h2 {
+  color: #1d4ed8;
+}
+
+.app-layout[data-theme="light"] .achievement-card h2 {
+  color: #047857;
+}
+
+.app-layout[data-theme="light"] .employees-card h2 {
+  color: #6d28d9;
+}
+
+.app-layout[data-theme="light"] .shortfall-card h2 {
+  color: #c2410c;
+}
+
+
+
+.app-layout[data-theme="light"] .revenue-icon {
+  background: #eff6ff;
+}
+
+.app-layout[data-theme="light"] .achievement-icon {
+  background: #ecfdf5;
+}
+
+.app-layout[data-theme="light"] .employees-icon {
+  background: #f5f3ff;
+}
+
+.app-layout[data-theme="light"] .shortfall-icon {
+  background: #fff7ed;
+}
+
+.app-layout[data-theme="light"] .view-card-icon,
+.app-layout[data-theme="light"] .filter-heading-icon {
+  background: #eff6ff;
+}
+
+
+
+.app-layout[data-theme="light"] .report-filters-section {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+  border-color: #dbeafe;
+}
+
+.app-layout[data-theme="light"] .filter-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .filter-card label {
+  color: #334155;
+}
+
+.app-layout[data-theme="light"] .filter-card select {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.app-layout[data-theme="light"] .filter-card select:hover,
+.app-layout[data-theme="light"] .filter-card select:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+}
+
+.app-layout[data-theme="light"] .filter-card select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+
+
+.app-layout[data-theme="light"] .view-card:hover {
+  background: #f8fafc;
+  border-color: #bfdbfe;
+}
+
+
+
+.app-layout[data-theme="light"] .dashboard-download-btn {
+  background: #ffffff;
+  color: #2563eb;
+  border-color: #2563eb;
+}
+
+.app-layout[data-theme="light"] .dashboard-download-btn:hover,
+.app-layout[data-theme="light"] .dashboard-download-btn:active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+
+
+.app-layout[data-theme="light"] .chart-placeholder {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+
+
+.app-layout[data-theme="light"] .table-container th {
+  background: #eff6ff;
+  color: #1e40af;
+  border-bottom-color: #bfdbfe;
+}
+
+.app-layout[data-theme="light"] .table-container td {
+  background: #ffffff;
+  color: #334155;
+  border-bottom-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .table-container tbody tr:hover {
+  background: #f8fafc;
+}
+
+.app-layout[data-theme="light"] .table-container tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.app-layout[data-theme="light"] .empty-message {
+  color: #64748b !important;
+}
+
+
+
+.app-layout[data-theme="light"] .bd-effort-tooltip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.1);
+}
+
+.app-layout[data-theme="light"] .bd-effort-tooltip strong {
+  color: #0284c7;
+}
+
+.app-layout[data-theme="light"] .bd-effort-tooltip span {
+  color: #64748b;
+}
+
+.app-layout[data-theme="light"] .bd-effort-tooltip b {
+  color: #1e293b;
+}
+
+.app-layout[data-theme="light"] .bd-scatter-legend span {
+  color: #475569;
+}
+
+
+
+.app-layout[data-theme="light"] .bd-approval-chart .recharts-cartesian-axis-tick-value,
+.app-layout[data-theme="light"] .bd-effort-chart .recharts-cartesian-axis-tick-value {
+  fill: #475569;
+}
+
 
 
 

@@ -406,22 +406,22 @@ const getPerformanceReport = async (req, res) => {
 
     const pool = await sql.connect();
 
-    // Fetch employee master data
     const employeeResult = await pool.request().query(`
       SELECT
         EmployeeRegNo,
         EmployeeName,
         SalesManager,
         Region,
+          DOJ,
+    LeftDate,
         MonthlyTargetValue,
         QuarterlyTarget,
         AnnualTarget,
+        HeadcountTarget,
         FormatTarget
       FROM CommercialManagementDB.dbo.EmployeeMaster
     `);
 
-    // Fetch revenue using ClinchedMonth and ClinchedYear
-    // Month names are converted into numeric month values.
     const revenueResult = await pool
       .request()
       .input("startYear", sql.Int, startYear)
@@ -483,7 +483,6 @@ const getPerformanceReport = async (req, res) => {
           CalendarMonth
       `);
 
-    // Prepare employee-wise monthly revenue
     const revenueMap = new Map();
 
     revenueResult.recordset.forEach((record) => {
@@ -509,7 +508,6 @@ const getPerformanceReport = async (req, res) => {
       revenueMap.get(employeeKey)[monthIndex] = toNumber(record.MonthlyRevenue);
     });
 
-    // Generate employee-wise performance report
     const reportData = employeeResult.recordset.map((employee) => {
       const employeeKey = String(employee.EmployeeRegNo);
 
@@ -544,10 +542,16 @@ const getPerformanceReport = async (req, res) => {
         monthlyDetails[`${monthName}Shortfall`] = shortfall;
         monthlyDetails[`${monthName}Excess`] = excess;
 
-        monthlyDetails[`${monthName}AchievementPercent`] = percentage(
-          revenue,
-          target,
-        );
+        // monthlyDetails[`${monthName}AchievementPercent`] = percentage(
+        //   revenue,
+        //   target,
+        // );
+        // previousShortfall = shortfall;
+
+        const magicNumber = percentage(revenue, target);
+
+        monthlyDetails[`${monthName}AchievementPercent`] = magicNumber;
+        monthlyDetails[`${monthName}MagicNumber`] = magicNumber;
 
         previousShortfall = shortfall;
       });
@@ -597,6 +601,7 @@ const getPerformanceReport = async (req, res) => {
         EmployeeName: employee.EmployeeName,
         SalesManager: employee.SalesManager,
         Region: employee.Region,
+        HeadcountTarget: toNumber(employee.HeadcountTarget),
 
         MonthlyTarget: monthlyTarget,
         QuarterlyTarget: quarterlyTarget,
@@ -679,6 +684,15 @@ const getPerformanceReport = async (req, res) => {
 
       return result;
     });
+
+    // return res.status(200).json({
+    //   success: true,
+    //   message: "Performance report fetched successfully.",
+    //   period,
+    //   financialYear,
+    //   totalRecords: reportData.length,
+    //   data: reportData,
+    // });
 
     return res.status(200).json({
       success: true,

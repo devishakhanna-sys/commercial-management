@@ -2,8 +2,8 @@
 .sidebar {
   width: 72px;
   height: 100vh;
-  background: #000000;
-  color: #F8FAFC;
+  background: var(--sidebar-bg);
+  color: var(--text-color);
   position: fixed;
   top: 0;
   left: 0;
@@ -12,6 +12,7 @@
   overflow: hidden;
   transition: width 0.25s ease;
   z-index: 1000;
+  border-right: 1px solid var(--border-color);
 }
 
 .sidebar:hover {
@@ -25,13 +26,14 @@
   align-items: center;
   gap: 14px;
   padding: 0 18px;
-    border-bottom: 1px solid #333333;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .logo-icon {
   min-width: 36px;
   height: 36px;
   background: #2563EB;
+  color: #FFFFFF;
   border-radius: 9px;
   display: flex;
   justify-content: center;
@@ -46,6 +48,7 @@
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.2s ease;
+  color: var(--text-color);
 }
 
 .sidebar:hover .sidebar-brand {
@@ -67,14 +70,14 @@
   gap: 17px;
   padding: 0 15px;
   border-radius: 8px;
-   color: #CBD5E1;
+  color: var(--muted-text);
   text-decoration: none;
   transition: 0.2s ease;
 }
 
 .sidebar-link:hover {
- background: #1E293B;
-  color: #FFFFFF;
+  background: var(--card-bg);
+  color: var(--text-color);
 }
 
 .sidebar-link.active {
@@ -95,9 +98,8 @@
 .sidebar-footer {
   margin-top: auto;
   padding: 20px 15px;
-  
   font-size: 12px;
-  border-top: 1px solid #333333;
-  color: #94A3B8;
+  border-top: 1px solid var(--border-color);
+  color: var(--muted-text);
   white-space: nowrap;
 }

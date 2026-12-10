@@ -351,3 +351,116 @@
   color: #94A3B8;
 }
 
+
+
+
+.app-layout[data-theme="light"] .ppt-page {
+  color: #0f172a;
+}
+
+
+.app-layout[data-theme="light"] .ppt-page .page-heading h2 {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .ppt-page .page-heading p {
+  color: #64748b;
+}
+
+
+.app-layout[data-theme="light"] .ppt-info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+
+.app-layout[data-theme="light"] .ppt-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+}
+
+.app-layout[data-theme="light"] .ppt-card-heading {
+  border-bottom-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .ppt-icon {
+  background: #eff6ff;
+}
+
+.app-layout[data-theme="light"] .ppt-card-heading h3 {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .ppt-card-heading p {
+  color: #64748b;
+}
+
+
+.app-layout[data-theme="light"] .ppt-filter-group label {
+  color: #334155;
+}
+
+.app-layout[data-theme="light"] .ppt-filter-group input,
+.app-layout[data-theme="light"] .ppt-filter-group select {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .ppt-filter-group input::placeholder {
+  color: #94a3b8;
+}
+
+.app-layout[data-theme="light"] .ppt-filter-group input:focus,
+.app-layout[data-theme="light"] .ppt-filter-group select:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.app-layout[data-theme="light"] .ppt-filter-group input:disabled,
+.app-layout[data-theme="light"] .ppt-filter-group select:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.app-layout[data-theme="light"] .ppt-filter-group select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+
+.app-layout[data-theme="light"] .ppt-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.app-layout[data-theme="light"] .ppt-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+
+
+.app-layout[data-theme="light"] .ppt-download-btn {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.app-layout[data-theme="light"] .ppt-download-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.app-layout[data-theme="light"] .ppt-download-btn:disabled {
+  background: #94a3b8;
+  color: #ffffff;
+}
+
+
+.app-layout[data-theme="light"] .ppt-note {
+  color: #64748b;
+}
+

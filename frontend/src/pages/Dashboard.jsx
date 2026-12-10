@@ -87,6 +87,13 @@ const formatDuration = (minutes) => {
   return `${remainingMinutes}m`;
 };
 
+const QUARTER_MONTHS = {
+  Q1: ["April", "May", "June"],
+  Q2: ["July", "August", "September"],
+  Q3: ["October", "November", "December"],
+  Q4: ["January", "February", "March"],
+};
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const [dashboard, setDashboard] = useState(null);
@@ -99,6 +106,13 @@ const Dashboard = () => {
   const [region, setRegion] = useState("ALL");
   const [fromDate, setFromDate] = useState("");
 const [toDate, setToDate] = useState("");
+
+const [employeeProfiles, setEmployeeProfiles] = useState([]);
+const [monthlyReport, setMonthlyReport] = useState([]);
+const [monthlyReportLoading, setMonthlyReportLoading] = useState(false);
+const [monthlyReportError, setMonthlyReportError] = useState("");
+const [monthlyHeadcountByMonth, setMonthlyHeadcountByMonth] = useState({});
+const [monthIndex, setMonthIndex] = useState(0);
 
   const fetchDashboard = async () => {
     try {
@@ -119,11 +133,30 @@ const [toDate, setToDate] = useState("");
         }
       );
 
+      // if (response.data?.success) {
+      //   setDashboard(response.data.dashboard);
+      // } else {
+      //   setError("Unable to fetch dashboard data.");
+      // }
+
       if (response.data?.success) {
-        setDashboard(response.data.dashboard);
-      } else {
-        setError("Unable to fetch dashboard data.");
-      }
+       // console.log("Employee Profile Data:", response.data.data?.[0]);
+       console.log("DASHBOARD API RESPONSE:", response.data);
+
+console.log(
+  "EMPLOYEE PROFILES:",
+  response.data.data
+);
+  setDashboard(response.data.dashboard);
+
+  setEmployeeProfiles(
+    Array.isArray(response.data.data)
+      ? response.data.data
+      : []
+  );
+} else {
+  setError("Unable to fetch dashboard data.");
+}
     } catch (err) {
       console.error("Dashboard API error:", err);
       setError(
@@ -166,9 +199,770 @@ const [toDate, setToDate] = useState("");
   XLSX.writeFile(workbook, "BD_Watchlist.xlsx");
 };
 
+
+
+
+const exportBDPerformanceTracker = async () => {
+  try {
+    const response = await axios.get(
+      `${API_URL}/api/dashboard/bd-performance-tracker`
+    );
+
+    if (!response.data?.success) {
+      alert("Unable to fetch BD Performance Tracker data.");
+      return;
+    }
+
+    const {
+      employees = [],
+      commercials = [],
+      pcls = [],
+      checkIns = [],
+    } = response.data.data || {};
+
+    const workbook = XLSX.utils.book_new();
+
+    
+
+    const toNumber = (value) => {
+      const number = Number(String(value ?? "").replace(/,/g, ""));
+      return Number.isFinite(number) ? number : 0;
+    };
+
+    const hasValue = (value) =>
+      value !== null &&
+      value !== undefined &&
+      String(value).trim() !== "";
+
+    const parseDate = (value) => {
+      if (!hasValue(value)) return null;
+
+      const date = new Date(value);
+
+      return Number.isNaN(date.getTime()) ? null : date;
+    };
+
+    const monthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+
+    const getMonthNumber = (value) => {
+      if (!hasValue(value)) return null;
+
+      const numeric = Number(value);
+
+      if (numeric >= 1 && numeric <= 12) {
+        return numeric;
+      }
+
+      const index = monthNames.findIndex(
+        (month) =>
+          month.toLowerCase() === String(value).toLowerCase().slice(0, 3)
+      );
+
+      return index >= 0 ? index + 1 : null;
+    };
+
+    const getMonthPeriod = (year, month) => {
+      if (!year || !month) return null;
+
+      return {
+        start: new Date(Date.UTC(year, month - 1, 1)),
+        end: new Date(Date.UTC(year, month, 0, 23, 59, 59)),
+      };
+    };
+
+    const getDatePeriod = (value) => {
+      const date = parseDate(value);
+      if (!date) return null;
+
+      const start = new Date(date);
+      const end = new Date(date);
+
+      start.setUTCHours(0, 0, 0, 0);
+      end.setUTCHours(23, 59, 59, 999);
+
+      return { start, end };
+    };
+
+    const fyStartYear = Number(financialYear.split("-")[0]);
+    const fyStart = new Date(Date.UTC(fyStartYear, 3, 1));
+    const fyEnd = new Date(Date.UTC(fyStartYear + 1, 2, 31, 23, 59, 59));
+
+    const quarterMonths = {
+      Q1: [4, 5, 6],
+      Q2: [7, 8, 9],
+      Q3: [10, 11, 12],
+      Q4: [1, 2, 3],
+    };
+
+    const isPeriodAllowed = (period) => {
+      if (!period) return false;
+
+      if (period.end < fyStart || period.start > fyEnd) {
+        return false;
+      }
+
+      const month = period.start.getUTCMonth() + 1;
+
+      if (
+        quarter !== "ALL" &&
+        quarterMonths[quarter] &&
+        !quarterMonths[quarter].includes(month)
+      ) {
+        return false;
+      }
+
+      if (fromDate) {
+        const from = new Date(`${fromDate}T00:00:00`);
+        if (period.end < from) return false;
+      }
+
+      if (toDate) {
+        const to = new Date(`${toDate}T23:59:59`);
+        if (period.start > to) return false;
+      }
+
+      return true;
+    };
+
+    const employeeMap = new Map(
+      employees.map((employee) => [
+        String(employee.EmployeeRegNo || "").toLowerCase(),
+        employee,
+      ])
+    );
+
+    const getEmployee = (regNo) =>
+      employeeMap.get(String(regNo || "").toLowerCase());
+
+    const getEmployeeName = (regNo, fallbackName = "") => {
+      const employee = getEmployee(regNo);
+
+      return (
+        employee?.EmployeeName ||
+        fallbackName ||
+        ""
+      );
+    };
+
+    const getEmployeeRegion = (regNo, fallbackRegion = "") => {
+      const employee = getEmployee(regNo);
+
+      if (hasValue(employee?.Region)) {
+        return employee.Region;
+      }
+
+      if (hasValue(fallbackRegion)) {
+        return fallbackRegion;
+      }
+
+      const matchingRecord = [
+        ...commercials,
+        ...pcls,
+        ...checkIns,
+      ].find(
+        (record) =>
+          String(record.EmployeeRegNo || record.RegNo || "").toLowerCase() ===
+            String(regNo || "").toLowerCase() &&
+          hasValue(record.Region)
+      );
+
+      return matchingRecord?.Region || "";
+    };
+
+    const matchesEmployee = (regNo, name, recordRegion = "") => {
+      if (bd !== "ALL") {
+        const selectedBD = String(bd).toLowerCase();
+
+        const matchesBD =
+          selectedBD === String(regNo || "").toLowerCase() ||
+          selectedBD === String(getEmployeeName(regNo, name)).toLowerCase();
+
+        if (!matchesBD) return false;
+      }
+
+      if (region !== "ALL") {
+        const employeeRegion = getEmployeeRegion(regNo, recordRegion);
+
+        if (
+          String(employeeRegion).toLowerCase() !==
+          String(region).toLowerCase()
+        ) {
+          return false;
+        }
+      }
+
+      return true;
+    };
+
+    const getCommercialPeriod = (record, type) => {
+      const monthValue =
+        type === "clinched"
+          ? record.ClinchedMonth
+          : record.CreatedMonth;
+
+      const yearValue =
+        type === "clinched"
+          ? record.ClinchedYear
+          : record.CreatedYear;
+
+      const month = getMonthNumber(monthValue);
+      const year = Number(yearValue);
+
+      if (!month || !year) return null;
+
+      return getMonthPeriod(year, month);
+    };
+
+    const getCommercialMonth = (record, type) => {
+      const monthValue =
+        type === "clinched"
+          ? record.ClinchedMonth
+          : record.CreatedMonth;
+
+      const yearValue =
+        type === "clinched"
+          ? record.ClinchedYear
+          : record.CreatedYear;
+
+      const month = getMonthNumber(monthValue);
+      const year = Number(yearValue);
+
+      if (!month || !year) return null;
+
+      return `${year}-${String(month).padStart(2, "0")}`;
+    };
+
+    const isClinched = (record) =>
+      hasValue(record.ClinchedMonth) &&
+      hasValue(record.ClinchedYear);
+
+    const getPCLValue = (record) =>
+      toNumber(record.TotalQuotationStages);
+
+    const getCommercialValue = (record) =>
+      toNumber(record.TotalMonthlyRevenue);
+
+    
+
+    const filteredCommercials = commercials.filter((record) =>
+      matchesEmployee(
+        record.EmployeeRegNo,
+        record.EmpName,
+        record.Region
+      )
+    );
+
+    const quotations = filteredCommercials.filter((record) => {
+      const period = getCommercialPeriod(record, "created");
+      return isPeriodAllowed(period);
+    });
+
+    const clinchedRecords = filteredCommercials.filter((record) => {
+      if (!isClinched(record)) return false;
+
+      const period = getCommercialPeriod(record, "clinched");
+      return isPeriodAllowed(period);
+    });
+
+    const newPCLRecords = pcls.filter((record) => {
+      const period = getDatePeriod(record.CreatedDate);
+
+      return (
+        isPeriodAllowed(period) &&
+        matchesEmployee(record.RegNo, record.EMPName, record.Region)
+      );
+    });
+
+    const visits = checkIns.filter((record) => {
+      const period = getDatePeriod(record.VisitDate);
+
+      return (
+        isPeriodAllowed(period) &&
+        matchesEmployee(record.RegNo, record.EMPName, record.Region)
+      );
+    });
+
+    const selectedEmployees = employees.filter((employee) =>
+      matchesEmployee(
+        employee.EmployeeRegNo,
+        employee.EmployeeName,
+        employee.Region
+      )
+    );
+
+    
+
+    const months = Array.from({ length: 8 }, (_, index) => {
+      const month = index + 4;
+      const year = fyStartYear;
+
+      return {
+        month,
+        year,
+        key: `${year}-${String(month).padStart(2, "0")}`,
+        label: `${monthNames[month - 1]}-${String(year).slice(-2)}`,
+        period: getMonthPeriod(year, month),
+      };
+    });
+
+    
+
+    const getMonthlyData = (employee, monthInfo) => {
+      const regNo = employee.EmployeeRegNo;
+
+      const monthlyQuotes = quotations.filter(
+        (record) =>
+          String(record.EmployeeRegNo).toLowerCase() ===
+            String(regNo).toLowerCase() &&
+          getCommercialMonth(record, "created") === monthInfo.key
+      );
+
+      const monthlyWins = clinchedRecords.filter(
+        (record) =>
+          String(record.EmployeeRegNo).toLowerCase() ===
+            String(regNo).toLowerCase() &&
+          getCommercialMonth(record, "clinched") === monthInfo.key
+      );
+
+      const monthlyPCLs = newPCLRecords.filter((record) => {
+        const date = parseDate(record.CreatedDate);
+
+        return (
+          String(record.RegNo).toLowerCase() ===
+            String(regNo).toLowerCase() &&
+          date &&
+          date.getUTCFullYear() === monthInfo.year &&
+          date.getUTCMonth() + 1 === monthInfo.month
+        );
+      });
+
+      const monthlyVisits = visits.filter((record) => {
+        const date = parseDate(record.VisitDate);
+
+        return (
+          String(record.RegNo).toLowerCase() ===
+            String(regNo).toLowerCase() &&
+          date &&
+          date.getUTCFullYear() === monthInfo.year &&
+          date.getUTCMonth() + 1 === monthInfo.month
+        );
+      });
+
+      const monthlyLost = monthlyQuotes.filter(
+        (record) =>
+          String(record.Status || "").toLowerCase() === "lost"
+      );
+
+      const revenue = monthlyWins.reduce(
+        (sum, record) => sum + getCommercialValue(record),
+        0
+      );
+
+      const pipelineValue = monthlyPCLs.reduce(
+        (sum, record) => sum + getPCLValue(record),
+        0
+      );
+
+      const uniqueCustomers = new Set(
+        monthlyVisits
+          .map((record) => String(record.CustomerName || "").trim().toLowerCase())
+          .filter(Boolean)
+      ).size;
+
+      const activePCLs = monthlyPCLs.filter(
+        (record) =>
+          String(record.ActiveInactive || "").toLowerCase() === "active"
+      ).length;
+
+      const lostValue = monthlyLost.reduce(
+        (sum, record) => sum + getCommercialValue(record),
+        0
+      );
+
+      return {
+        quotes: monthlyQuotes,
+        wins: monthlyWins,
+        pcls: monthlyPCLs,
+        visits: monthlyVisits,
+        lost: monthlyLost,
+        revenue,
+        pipelineValue,
+        uniqueCustomers,
+        activePCLs,
+        lostValue,
+        quoteValue: monthlyQuotes.reduce(
+          (sum, record) => sum + getCommercialValue(record),
+          0
+        ),
+      };
+    };
+
+    
+
+    const leaderboardHeaders = [
+      "Rank",
+      "Month",
+      "Name",
+      "RegNo",
+      "Wins",
+      "Wins from quotes",
+      "Win HC",
+      "Win Billing",
+      "Win FY Value",
+      "Revenue Target",
+      "Revenue %",
+      "Visits",
+      "Unique Customers",
+      "New PCL",
+      "PCL Target",
+      "PCL %",
+      "Active PCL",
+      "Pipeline Value",
+      "Quotes",
+      "Quote Target",
+      "Quote %",
+      "Quote Value",
+      "Clinched",
+      "Clinched Value",
+      "HC Target",
+      "HC %",
+      "Lost",
+      "Lost Value",
+      "Score",
+      "Email",
+    ];
+
+    const leaderboardRows = [];
+
+    months
+      .filter((monthInfo) => isPeriodAllowed(monthInfo.period))
+      .forEach((monthInfo) => {
+        const monthlyRows = selectedEmployees.map((employee) => {
+          const data = getMonthlyData(employee, monthInfo);
+
+          const target = toNumber(employee.MonthlyTargetValue);
+          const revenuePercentage =
+            target > 0 ? (data.revenue / target) * 100 : "";
+
+          return {
+            revenue: data.revenue,
+            row: [
+              0,
+              monthInfo.label,
+              employee.EmployeeName || "",
+              employee.EmployeeRegNo || "",
+              data.wins.length,
+              "",
+              "",
+              data.revenue,
+              "",
+              target,
+              revenuePercentage,
+              data.visits.length,
+              data.uniqueCustomers,
+              data.pcls.length,
+              "",
+              "",
+              data.activePCLs,
+              data.pipelineValue,
+              data.quotes.length,
+              "",
+              "",
+              data.quoteValue,
+              data.wins.length,
+              data.revenue,
+              hasValue(employee.HeadcountTarget)
+                ? toNumber(employee.HeadcountTarget)
+                : "",
+              "",
+              data.lost.length,
+              data.lostValue,
+              "",
+              "",
+            ],
+          };
+        });
+
+        monthlyRows.sort((a, b) => b.revenue - a.revenue);
+
+        monthlyRows.forEach((item, index) => {
+          item.row[0] = index + 1;
+          leaderboardRows.push(item.row);
+        });
+      });
+
+    
+
+    const trendHeaders = [
+      "Metric",
+      "Name",
+      "Apr-26",
+      "May-26",
+      "Jun-26",
+      "Jul-26",
+      "Aug-26",
+      "Sep-26",
+      "Oct-26",
+      "Nov-26",
+    ];
+
+    const trendRows = [];
+
+    const trendMetrics = [
+      { label: "Revenue", key: "revenue" },
+      { label: "Visits", key: "visits" },
+      { label: "New PCLs", key: "pcls" },
+      { label: "Pipeline Value", key: "pipelineValue" },
+      { label: "Quotations", key: "quotes" },
+      { label: "Clinched", key: "wins" },
+      { label: "Lost", key: "lost" },
+    ];
+
+    selectedEmployees.forEach((employee) => {
+      trendMetrics.forEach((metric) => {
+        const values = months.map((monthInfo) => {
+          if (!isPeriodAllowed(monthInfo.period)) return "";
+
+          const data = getMonthlyData(employee, monthInfo);
+          const value = data[metric.key];
+
+          if (Array.isArray(value)) return value.length;
+
+          return value ?? "";
+        });
+
+        trendRows.push([
+          metric.label,
+          employee.EmployeeName || "",
+          ...values,
+        ]);
+      });
+    });
+
+    
+
+    const winsHeaders = [
+      "BD Person",
+      "Client",
+      "Months",
+      "Source",
+      "Branch",
+      "Headcount",
+      "MonthlyBilling",
+      "FYValue",
+      "Estimated",
+      "Shared",
+    ];
+
+    const winsRows = clinchedRecords.map((record) => {
+      const month = getMonthNumber(record.ClinchedMonth);
+
+      return [
+        getEmployeeName(record.EmployeeRegNo, record.EmpName),
+        record.Customer || "",
+        month ? monthNames[month - 1] : "",
+        "",
+        record.Branch || "",
+        "",
+        getCommercialValue(record),
+        "",
+        "",
+        "",
+      ];
+    });
+
+    
+
+    const newPCLHeaders = [
+      "BD Person",
+      "Created",
+      "Customer",
+      "Location",
+      "Industry",
+      "Stage",
+      "Value",
+      "Status",
+    ];
+
+    const newPCLRows = newPCLRecords.map((record) => [
+      getEmployeeName(record.RegNo, record.EMPName),
+      record.CreatedDate
+        ? new Date(record.CreatedDate).toLocaleDateString("en-IN")
+        : "",
+      record.CustomerName || "",
+      record.Location || "",
+      record.IndustryName || "",
+      record.OpportunityStages || "",
+      getPCLValue(record),
+      record.ActiveInactive || "",
+    ]);
+
+    
+
+    const pclMovementHeaders = [
+      "BD Person",
+      "Customer",
+      "From",
+      "To",
+      "Change",
+      "Value",
+    ];
+
+    
+    const pclMovementRows = [];
+
+    
+
+    const quotationsHeaders = [
+      "BD Person",
+      "QuoteNo",
+      "Customer",
+      "Branch",
+      "Status",
+      "Value",
+    ];
+
+    const quotationsRows = quotations.map((record) => [
+      getEmployeeName(record.EmployeeRegNo, record.EmpName),
+      record.QuotationNo || "",
+      record.Customer || "",
+      record.Branch || "",
+      record.Status || "",
+      getCommercialValue(record),
+    ]);
+
+    
+
+    const clinchedHeaders = [
+      "BD Person",
+      "QuoteNo",
+      "Customer",
+      "Branch",
+      "Value",
+    ];
+
+    const clinchedRows = clinchedRecords.map((record) => [
+      getEmployeeName(record.EmployeeRegNo, record.EmpName),
+      record.QuotationNo || "",
+      record.Customer || "",
+      record.Branch || "",
+      getCommercialValue(record),
+    ]);
+
+    
+
+    const addSheet = (sheetName, headers, rows) => {
+      const worksheet = XLSX.utils.aoa_to_sheet([
+        headers,
+        ...rows,
+      ]);
+
+      worksheet["!cols"] = headers.map((header) => ({
+        wch: Math.max(String(header).length + 3, 14),
+      }));
+
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        sheetName
+      );
+    };
+
+    addSheet("Leaderboard", leaderboardHeaders, leaderboardRows);
+    addSheet("Trend", trendHeaders, trendRows);
+    addSheet("Wins", winsHeaders, winsRows);
+    addSheet("New PCLs", newPCLHeaders, newPCLRows);
+    addSheet("PCL Movement", pclMovementHeaders, pclMovementRows);
+    addSheet("Quotations", quotationsHeaders, quotationsRows);
+    addSheet("Clinched", clinchedHeaders, clinchedRows);
+
+    XLSX.writeFile(
+      workbook,
+      `BD_Performance_Tracker_${financialYear.replace("-", "_")}.xlsx`
+    );
+
+  } catch (error) {
+    console.error("BD Performance Tracker Export Error:", error);
+
+    alert(
+      error.response?.data?.message ||
+      "Unable to export BD Performance Tracker. Please check the console."
+    );
+  }
+};
+
+
+
   useEffect(() => {
   fetchDashboard();
 }, [financialYear, quarter, region, bd, fromDate, toDate]);
+
+useEffect(() => {
+  let isMounted = true;
+
+  const fetchMonthlyPerformance = async () => {
+    if (bd === "ALL" || quarter === "ALL") {
+      setMonthlyReport([]);
+      setMonthlyReportError("");
+      setMonthlyReportLoading(false);
+      return;
+    }
+
+    try {
+      setMonthlyReportLoading(true);
+      setMonthlyReportError("");
+
+      const response = await axios.get(
+        `${API_URL}/api/performance-report`,
+        {
+          params: {
+            period: quarter,
+            financialYear,
+          },
+        }
+      );
+
+      if (!isMounted) return;
+
+      console.log("PERFORMANCE REPORT API RESPONSE:", response.data);
+
+      setMonthlyReport(
+        Array.isArray(response.data?.data)
+          ? response.data.data
+          : []
+      );
+
+      setMonthlyHeadcountByMonth(
+  response.data?.monthlyHeadcountByMonth || {}
+);
+
+
+    } catch (err) {
+      console.error("Monthly performance API error:", err);
+
+      if (isMounted) {
+        setMonthlyReport([]);
+        setMonthlyReportError(
+          err.response?.data?.message ||
+            "Unable to fetch monthly performance."
+        );
+      }
+    } finally {
+      if (isMounted) {
+        setMonthlyReportLoading(false);
+      }
+    }
+  };
+
+  fetchMonthlyPerformance();
+
+  return () => {
+    isMounted = false;
+  };
+}, [bd, quarter, financialYear]);
 
   if (loading && !dashboard) {
     return (
@@ -205,6 +999,119 @@ const [toDate, setToDate] = useState("");
     
   } = dashboard;
 
+  const selectedQuarterMonths = QUARTER_MONTHS[quarter] || [];
+const selectedMonth = selectedQuarterMonths[monthIndex];
+
+// const selectedEmployee = employeeProfiles.find(
+//   (employee) =>
+//     String(
+//       employee.employeeRegNo ||
+//         employee.EmployeeRegNo ||
+//         employee.RegNo ||
+//         ""
+//     ).toLowerCase() === String(bd).toLowerCase()
+// );
+
+const selectedEmployee = employeeProfiles.find(
+  (item) =>
+    String(
+      item.employee?.employeeRegNo ||
+        item.employeeRegNo ||
+        item.EmployeeRegNo ||
+        item.RegNo ||
+        ""
+    ).toLowerCase() === String(bd).toLowerCase()
+);
+
+const monthlyPerformance = monthlyReport.find(
+  (employee) =>
+    String(
+      employee.EmployeeRegNo ||
+        employee.employeeRegNo ||
+        employee.RegNo ||
+        ""
+    ).toLowerCase() === String(bd).toLowerCase()
+);
+
+console.log("Monthly Performance Data:", monthlyPerformance);
+
+const monthlyTarget = Number(
+  monthlyPerformance?.[`${selectedMonth}Target`] || 0
+);
+
+const monthlyRevenue = Number(
+  monthlyPerformance?.[`${selectedMonth}Revenue`] || 0
+);
+
+const monthlyShortfall = Number(
+  monthlyPerformance?.[`${selectedMonth}Shortfall`] || 0
+);
+
+const monthlyExcess = Number(
+  monthlyPerformance?.[`${selectedMonth}Excess`] || 0
+);
+
+const monthlyAchievementPercent =
+  monthlyPerformance?.[`${selectedMonth}AchievementPercent`];
+
+const monthlyDifference =
+  monthlyShortfall > 0
+    ? {
+        label: "Shortfall",
+        value: monthlyShortfall,
+        status: "shortfall",
+      }
+    : {
+        label: "Excess",
+        value: monthlyExcess,
+        status: "excess",
+      };
+
+//       const magicNumber = Number(
+//   monthlyPerformance?.[`${quarter}Target`] || 0
+// );
+
+// const magicNumber = Number(
+//   monthlyPerformance?.[`${selectedMonth}MagicNumber`] || 0
+// );
+
+const financialYearMonths = [
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+  "January",
+  "February",
+  "March",
+];
+
+const selectedMonthIndex = financialYearMonths.indexOf(selectedMonth);
+
+const annualTarget = Number(monthlyPerformance?.AnnualTarget || 0);
+
+const revenueAchievedYTD = financialYearMonths
+  .slice(0, selectedMonthIndex + 1)
+  .reduce(
+    (total, month) =>
+      total + Number(monthlyPerformance?.[`${month}Revenue`] || 0),
+    0
+  );
+
+const remainingMonths = 11 - selectedMonthIndex;
+
+const monthlyHeadcount = Number(
+  monthlyPerformance?.HeadcountTarget || 0
+);
+
+const magicNumber = Number(
+  monthlyPerformance?.QuarterlyTarget || 0
+);
+
   const approvalChartData = approvalStatus.byBD.map((item) => ({
     employeeName: item.employeeName,
     ...item.statuses,
@@ -240,6 +1147,28 @@ const [toDate, setToDate] = useState("");
 ];
 
 const hoursOnSiteData = hoursOnSiteByAccount || [];
+
+const cumulativeBusinessTrend = (monthlyBusinessTrend || []).reduce(
+  (acc, item, index) => {
+    const previous = index > 0 ? acc[index - 1] : {
+      cumulativeRevenue: 0,
+      cumulativeTarget: 0,
+    };
+
+    
+    const monthlyRevenue = Number(item.revenue || 0) * 100000;
+    const monthlyTarget = Number(item.monthlyTarget || 0) * 100000;
+
+    acc.push({
+      month: item.month,
+      cumulativeRevenue: previous.cumulativeRevenue + monthlyRevenue,
+      cumulativeTarget: previous.cumulativeTarget + monthlyTarget,
+    });
+
+    return acc;
+  },
+  []
+);
   
 
   return (
@@ -296,7 +1225,11 @@ const hoursOnSiteData = hoursOnSiteByAccount || [];
           <label>Quarter</label>
           <select
             value={quarter}
-            onChange={(e) => setQuarter(e.target.value)}
+            // onChange={(e) => setQuarter(e.target.value)}
+            onChange={(e) => {
+  setQuarter(e.target.value);
+  setMonthIndex(0);
+}}
           >
             <option value="ALL">All Quarters</option>
             <option value="Q1">Q1 (Apr - Jun)</option>
@@ -354,7 +1287,195 @@ const hoursOnSiteData = hoursOnSiteByAccount || [];
         </div>
       )}
 
-      {}
+      {error && (
+  <div className="bd-inline-error">
+    <AlertCircle size={16} />
+    {error}
+  </div>
+)}
+
+<section className="bd-panel bd-monthly-performance">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Individual Monthly Performance</h2>
+      <p>Monthly target and revenue achievement</p>
+    </div>
+  </div>
+
+  {bd === "ALL" && quarter === "ALL" && (
+    <div className="bd-monthly-empty">
+      Select a BD and a quarter to view individual monthly performance.
+    </div>
+  )}
+
+  {bd === "ALL" && quarter !== "ALL" && (
+    <div className="bd-monthly-empty">
+      Select a BD to view individual monthly performance.
+    </div>
+  )}
+
+  {bd !== "ALL" && quarter === "ALL" && (
+    <div className="bd-monthly-empty">
+      Select a quarter to view monthly performance.
+    </div>
+  )}
+
+  {bd !== "ALL" && quarter !== "ALL" && (
+    <>
+      {monthlyReportLoading ? (
+        <div className="bd-monthly-empty">
+          <RefreshCw className="loading-icon" size={20} />
+          Loading monthly performance...
+        </div>
+      ) : monthlyReportError ? (
+        <div className="bd-monthly-empty bd-monthly-error">
+          {monthlyReportError}
+        </div>
+      ) : (
+        <>
+          <div className="bd-monthly-profile">
+            <div>
+              <span>Employee Name</span>
+              {/* <strong>
+                {selectedEmployee?.employeeName ||
+                  selectedEmployee?.EmployeeName || "—"}
+              </strong> */}
+
+              <strong>
+  {selectedEmployee?.employee?.employeeName ||
+    selectedEmployee?.employeeName || "—"}
+</strong>
+            </div>
+            <div>
+              <span>Employee Reg No</span>
+              <strong>{bd}</strong>
+            </div>
+            <div>
+              <span>Region</span>
+              {/* <strong>
+                {selectedEmployee?.region ||
+                  selectedEmployee?.Region || "—"}
+              </strong> */}
+
+              <strong>
+  {selectedEmployee?.employee?.region ||
+    selectedEmployee?.region || "—"}
+</strong>
+            </div>
+            <div>
+              <span>Date of Joining</span>
+              {/* <strong>
+                {selectedEmployee?.doj ||
+                selectedEmployee?.DOJ ||
+                selectedEmployee?.dateOfJoining
+                  ? new Date(
+                      selectedEmployee.doj ||
+                      selectedEmployee.DOJ ||
+                      selectedEmployee.dateOfJoining
+                    ).toLocaleDateString("en-IN")
+                  : "—"}
+              </strong> */}
+
+              <strong>
+  {selectedEmployee?.employee?.doj ||
+  selectedEmployee?.doj
+    ? new Date(
+        selectedEmployee.employee?.doj ||
+        selectedEmployee.doj
+      ).toLocaleDateString("en-IN")
+    : "—"}
+</strong>
+            </div>
+            <div>
+              <span>Review Period</span>
+              <strong>{quarter} | FY {financialYear}</strong>
+            </div>
+          </div>
+
+          {!monthlyPerformance ? (
+            <div className="bd-monthly-empty">
+              No monthly performance record found for this BD.
+            </div>
+          ) : (
+            <>
+              <div className="bd-month-navigation">
+                <button
+                  type="button"
+                  className="bd-month-nav-button"
+                  onClick={() =>
+                    setMonthIndex((current) =>
+                      Math.max(0, current - 1)
+                    )
+                  }
+                  disabled={monthIndex === 0}
+                >
+                  Previous Month
+                </button>
+
+                
+
+                <h3>{selectedMonth}</h3>
+
+                <button
+                  type="button"
+                  className="bd-month-nav-button"
+                  onClick={() =>
+                    setMonthIndex((current) =>
+                      Math.min(
+                        selectedQuarterMonths.length - 1,
+                        current + 1
+                      )
+                    )
+                  }
+                  disabled={
+                    monthIndex === selectedQuarterMonths.length - 1
+                  }
+                >
+                  Next Month
+                </button>
+              </div>
+
+              <div className="bd-monthly-cards">
+                <div className="bd-monthly-card target">
+                  <span>Monthly Target</span>
+                  <strong>{formatRupees(monthlyTarget)}</strong>
+                </div>
+
+                <div className="bd-monthly-card achievement">
+                  <span>Achievement (Revenue)</span>
+                  <strong>{formatRupees(monthlyRevenue)}</strong>
+
+                  {monthlyAchievementPercent !== null &&
+                    monthlyAchievementPercent !== undefined && (
+                      <small>
+                        {formatNumber(monthlyAchievementPercent)}% achieved
+                      </small>
+                    )}
+                </div>
+
+                <div
+                  className={`bd-monthly-card ${monthlyDifference.status}`}
+                >
+                  <span>{monthlyDifference.label}</span>
+                  <strong>
+                    {formatRupees(monthlyDifference.value)}
+                  </strong>
+                </div>
+                
+              </div>
+               <div className="bd-magic-number-box">
+  <span>Magic Number</span>
+  <strong>{formatLakhs(magicNumber / 100000)}</strong>
+</div> 
+            </>
+          )}
+        </>
+      )}
+    </>
+  )}
+</section>
+
+<section className="bd-kpi-grid"></section>
        <section className="bd-kpi-grid">
        
       <KpiCard
@@ -422,6 +1543,17 @@ const hoursOnSiteData = hoursOnSiteByAccount || [];
     <Download size={16} />
     Export to Excel
   </button>
+
+
+<button
+  className="bd-export-button"
+  onClick={exportBDPerformanceTracker}
+  disabled={!dashboard}
+>
+  <Download size={16} />
+  BD Performance Tracker
+</button>
+
 </div>
 
         <div className="bd-table-wrapper bd-watchlist-table-wrapper">
@@ -839,6 +1971,105 @@ const hoursOnSiteData = hoursOnSiteByAccount || [];
     </div>
   </section>
 </div>
+
+
+<section className="bd-panel">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Cumulative Business Won vs Cumulative Target</h2>
+      <p>
+        Cumulative business revenue compared with cumulative target (₹)
+      </p>
+    </div>
+  </div>
+
+  <div className="bd-chart bd-business-trend-chart">
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart
+        data={cumulativeBusinessTrend}
+        margin={{ top: 20, right: 25, left: 25, bottom: 20 }}
+      >
+        <CartesianGrid
+          stroke="#374151"
+          strokeDasharray="4 5"
+          vertical={false}
+        />
+
+        <XAxis
+          dataKey="month"
+          stroke="#94a3b8"
+          tick={{ fill: "#cbd5e1", fontSize: 12 }}
+          tickLine={false}
+          axisLine={{ stroke: "#475569" }}
+        />
+
+        <YAxis
+          stroke="#94a3b8"
+          tick={{ fill: "#cbd5e1", fontSize: 11 }}
+          tickFormatter={(value) =>
+            `₹${(value / 100000).toFixed(0)}L`
+          }
+          tickLine={false}
+          axisLine={false}
+          label={{
+            value: "Cumulative Revenue (₹)",
+            angle: -90,
+            position: "insideLeft",
+            fill: "#cbd5e1",
+            style: { textAnchor: "middle" },
+          }}
+        />
+
+        <Tooltip
+          contentStyle={{
+            backgroundColor: "#111827",
+            border: "1px solid #374151",
+            borderRadius: "10px",
+            color: "#f8fafc",
+          }}
+          labelStyle={{
+            color: "#f8fafc",
+            fontWeight: 600,
+          }}
+          formatter={(value, name) => [
+            formatRupees(value),
+            name,
+          ]}
+        />
+
+        <Legend
+          verticalAlign="top"
+          align="center"
+          wrapperStyle={{ paddingBottom: "18px" }}
+        />
+
+        <Line
+          type="monotone"
+          dataKey="cumulativeRevenue"
+          name="Cumulative Business Won"
+          stroke="#2563eb"
+          strokeWidth={5}
+          dot={{ r: 4, fill: "#2563eb" }}
+          activeDot={{ r: 8 }}
+          connectNulls
+        />
+
+        <Line
+          type="monotone"
+          dataKey="cumulativeTarget"
+          name="Cumulative Target"
+          stroke="#ef4444"
+          strokeWidth={3}
+          strokeDasharray="8 5"
+          dot={false}
+          activeDot={{ r: 6 }}
+          connectNulls
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  </div>
+</section>
+
 
 
      

@@ -379,3 +379,118 @@
 }
 
 
+
+.app-layout[data-theme="light"] .upload-page {
+  color: #0f172a;
+}
+
+
+.app-layout[data-theme="light"] .upload-info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+
+.app-layout[data-theme="light"] .upload-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .upload-card-heading h3 {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .upload-card-heading p {
+  color: #64748b;
+}
+
+.app-layout[data-theme="light"] .upload-module-icon {
+  background: #eff6ff;
+}
+
+
+.app-layout[data-theme="light"] .file-drop-area {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.app-layout[data-theme="light"] .file-drop-area:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.app-layout[data-theme="light"] .file-upload-icon {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.app-layout[data-theme="light"] .file-drop-area strong {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .file-drop-area span:last-of-type {
+  color: #64748b;
+}
+
+
+.app-layout[data-theme="light"] .selected-file {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .selected-file-details strong {
+  color: #0f172a;
+}
+
+.app-layout[data-theme="light"] .selected-file-details small {
+  color: #64748b;
+}
+
+
+.app-layout[data-theme="light"] .upload-submit {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.app-layout[data-theme="light"] .upload-reset {
+  background: #ffffff;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+.app-layout[data-theme="light"] .upload-reset:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+
+.app-layout[data-theme="light"] .result-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.app-layout[data-theme="light"] .result-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.app-layout[data-theme="light"] .upload-result pre {
+  color: #334155;
+}
+
+
+.app-layout[data-theme="light"] .download-template-btn {
+  background: #ffffff;
+  color: #2563eb;
+  border-color: #2563eb;
+}
+
+.app-layout[data-theme="light"] .download-template-btn:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+

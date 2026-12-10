@@ -3,22 +3,40 @@
   box-sizing: border-box;
 }
 
+.app-layout {
+  --page-bg: #000000;
+  --header-bg: #000000;
+  --sidebar-bg: #111111;
+  --card-bg: #151515;
+  --text-color: #ffffff;
+  --muted-text: #a1a1aa;
+  --border-color: #333333;
+
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text-color);
+}
+
+.app-layout[data-theme="light"] {
+  --page-bg: #f1f5f9;
+  --header-bg: #ffffff;
+  --sidebar-bg: #ffffff;
+  --card-bg: #ffffff;
+  --text-color: #172033;
+  --muted-text: #64748b;
+  --border-color: #dbe2ea;
+}
+
 body {
   margin: 0;
   padding: 0;
   font-family: Arial, Helvetica, sans-serif;
- background: #000000;
-  color: #FFFFFF;
-}
-
-.app-layout {
-  min-height: 100vh;
-  background: #000000;
 }
 
 .main-area {
   min-height: 100vh;
   margin-left: 72px;
+  background: var(--page-bg);
   transition: margin-left 0.25s ease;
 }
 
@@ -29,7 +47,8 @@ body {
 .page-content {
   padding: 28px 30px;
   min-height: calc(100vh - 75px);
-   background: #000000;
+  background: var(--page-bg);
+  color: var(--text-color);
 }
 
 button,
@@ -41,16 +60,5 @@ input {
   .page-content {
     padding: 20px 14px;
   }
-
-  .main-header {
-    padding: 0 15px;
-  }
-
-  .main-header h1 {
-    font-size: 15px;
-  }
 }
 
-.main-area {
-  background: #000000;
-}
