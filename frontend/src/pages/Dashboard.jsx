@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from "react";
+//import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import * as XLSX from "xlsx";
@@ -1034,6 +1035,22 @@ const monthlyPerformance = monthlyReport.find(
     ).toLowerCase() === String(bd).toLowerCase()
 );
 
+
+const selectedBdHeadcount = watchlist?.find(
+  (item) =>
+    String(item.employeeRegNo || "").toLowerCase() ===
+    String(bd).toLowerCase()
+);
+
+
+const selectedMonthHeadcount =
+  selectedBdHeadcount?.headcountPerformance?.find(
+    (item) =>
+      String(item.month || "").toLowerCase() ===
+      String(selectedMonth || "").toLowerCase()
+  );
+
+console.log("Selected Month Headcount:", selectedMonthHeadcount);
 console.log("Monthly Performance Data:", monthlyPerformance);
 
 const monthlyTarget = Number(
@@ -1357,56 +1374,110 @@ console.log("Annual Summary Employee:", employee);
             employee.employeeRegNo ||
             employee.regNo;
 
-          return (
-            <tr key={regNo}>
-              <td>
-                {employee.EmployeeName ||
-                  employee.employeeName ||
-                  "—"}
-              </td>
+            return (
+  <Fragment key={regNo}>
+    {/* Revenue Target Row */}
+    <tr>
+      <td rowSpan={2}>
+        {employee.EmployeeName ||
+          employee.employeeName ||
+          "—"}
+      </td>
 
-              <td>{regNo || "—"}</td>
+      <td rowSpan={2}>{regNo || "—"}</td>
 
-              {/* <td>
-                Magic Number — Value (
-                ₹{(monthlyTarget / 100000).toFixed(2)}
-                {" "}Lakhs/Month)
-              </td> */}
+      <td>
+        Magic Number — Value (
+        ₹{(monthlyTarget / 100000).toFixed(2)} Lakhs/Month
+        )
+      </td>
 
-             <td>
-  Magic Number — Value (
-  ₹{(monthlyTarget / 100000).toFixed(2)} Lakhs/Month
-  )
-</td>
+      <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+      <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+      <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+      <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+      <td>{formatLakhs(annualTarget / 100000)}</td>
 
-              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
-              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
-              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
-              <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+      <td rowSpan={2}>
+        {employee.DeploymentLocation ||
+          employee.deploymentLocation || "—"}
+      </td>
 
-              <td>{formatLakhs(annualTarget / 100000)}</td>
+      <td rowSpan={2}>
+        {employee.ULM_Percentage ??
+          employee.ulmPercentage ?? "—"}
+        {(employee.ULM_Percentage ??
+          employee.ulmPercentage) != null ? "%" : ""}
+      </td>
 
-              <td>
-                {employee.DeploymentLocation ||
-                  employee.deploymentLocation ||
-                  "—"}
-              </td>
+      <td rowSpan={2}>
+        {employee.Vertical ||
+          employee.vertical || "—"}
+      </td>
+    </tr>
 
-              <td>
-                {employee.ULM_Percentage ??
-                  employee.ulmPercentage ??
-                  "—"}
-                {(employee.ULM_Percentage ??
-                  employee.ulmPercentage) != null ? "%" : ""}
-              </td>
+    {/* Headcount Target Row */}
+    <tr>
+      <td>Headcount Target (26/month)</td>
+      <td>78</td>
+      <td>78</td>
+      <td>78</td>
+      <td>78</td>
+      <td>312</td>
+    </tr>
+  </Fragment>
+);
 
-              <td>
-                {employee.Vertical ||
-                  employee.vertical ||
-                  "—"}
-              </td>
-            </tr>
-          );
+//           return (
+//             <tr key={regNo}>
+//               <td>
+//                 {employee.EmployeeName ||
+//                   employee.employeeName ||
+//                   "—"}
+//               </td>
+
+//               <td>{regNo || "—"}</td>
+
+//               {/* <td>
+//                 Magic Number — Value (
+//                 ₹{(monthlyTarget / 100000).toFixed(2)}
+//                 {" "}Lakhs/Month)
+//               </td> */}
+
+//              <td>
+//   Magic Number — Value (
+//   ₹{(monthlyTarget / 100000).toFixed(2)} Lakhs/Month
+//   )
+// </td>
+
+//               <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+//               <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+//               <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+//               <td>{formatLakhs(quarterlyTarget / 100000)}</td>
+
+//               <td>{formatLakhs(annualTarget / 100000)}</td>
+
+//               <td>
+//                 {employee.DeploymentLocation ||
+//                   employee.deploymentLocation ||
+//                   "—"}
+//               </td>
+
+//               <td>
+//                 {employee.ULM_Percentage ??
+//                   employee.ulmPercentage ??
+//                   "—"}
+//                 {(employee.ULM_Percentage ??
+//                   employee.ulmPercentage) != null ? "%" : ""}
+//               </td>
+
+//               <td>
+//                 {employee.Vertical ||
+//                   employee.vertical ||
+//                   "—"}
+//               </td>
+//             </tr>
+//           );
         })}
 
         {employeeProfiles.length === 0 && (
@@ -1615,6 +1686,33 @@ console.log("Annual Summary Employee:", employee);
   <span>Magic Number</span>
   <strong>{formatLakhs(magicNumber / 100000)}</strong>
 </div> 
+
+<div className="bd-headcount-section">
+  <h3>Monthly Headcount Performance</h3>
+
+  <div className="bd-monthly-cards">
+    <div className="bd-monthly-card target">
+      <span>Headcount Target</span>
+      <strong>
+        {formatNumber(selectedMonthHeadcount?.target ?? 0)}
+      </strong>
+    </div>
+
+    <div className="bd-monthly-card achievement">
+      <span>Headcount Achievement</span>
+      <strong>
+        {formatNumber(selectedMonthHeadcount?.achievement ?? 0)}
+      </strong>
+    </div>
+
+    <div className="bd-monthly-card shortfall">
+      <span>Headcount Shortfall</span>
+      <strong>
+        {formatNumber(selectedMonthHeadcount?.shortfall ?? 0)}
+      </strong>
+    </div>
+  </div>
+</div>
             </>
           )}
         </>

@@ -1257,6 +1257,111 @@ const getDashboardData = async (req, res) => {
           toNumber(record.TotalMonthlyRevenue);
       });
 
+      // ==========================================
+      // MONTHLY HEADCOUNT TARGET / ACHIEVEMENT
+      // / SHORTFALL CALCULATION
+      // ==========================================
+
+      const monthlyHeadcountTarget = toNumber(employee.HeadcountTarget);
+
+      // Build revenue map for the complete financial year.
+      // This ensures previous months are considered even
+      // when the user selects only Q2, Q3 or Q4.
+
+      const headcountRevenueMap = new Map();
+
+      employeeCommercials.forEach((record) => {
+        if (normalizeText(record.Status) !== "clinched") return;
+
+        const date = getClinchedDate(record);
+
+        if (!date) return;
+
+        const month = date.getMonth() + 1;
+        const year = date.getFullYear();
+
+        if (year !== getPeriodYear(month, financialYearStart)) return;
+
+        const key = `${year}-${String(month).padStart(2, "0")}`;
+
+        headcountRevenueMap.set(
+          key,
+          (headcountRevenueMap.get(key) || 0) +
+            toNumber(record.TotalMonthlyRevenue),
+        );
+      });
+
+      const selectedHeadcountMonthKeys = new Set(
+        orderedMonths.map((month) => {
+          const year = getPeriodYear(month, financialYearStart);
+
+          return `${year}-${String(month).padStart(2, "0")}`;
+        }),
+      );
+
+      const monthlyHeadcountPerformance = [];
+
+      let previousHCShortfall = 0;
+
+      // Process the complete financial year in order,
+      // so carry-forward works across quarter boundaries.
+
+      const financialYearMonths = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
+
+      financialYearMonths.forEach((month) => {
+        const year = getPeriodYear(month, financialYearStart);
+        const key = `${year}-${String(month).padStart(2, "0")}`;
+
+        const monthlyRevenue = headcountRevenueMap.get(key) || 0;
+
+        // HC achievement based on revenue achievement
+        const headcountAchievement =
+          monthlyTarget > 0
+            ? Math.round(
+                (monthlyRevenue / monthlyTarget) * monthlyHeadcountTarget,
+              )
+            : 0;
+
+        // Carry forward the previous month's signed shortfall
+        const headcountTarget = Math.max(
+          0,
+          monthlyHeadcountTarget - previousHCShortfall,
+        );
+
+        const headcountShortfall = headcountAchievement - headcountTarget;
+
+        // Return only months selected in the dashboard filters
+        if (selectedHeadcountMonthKeys.has(key)) {
+          monthlyHeadcountPerformance.push({
+            month: MONTH_NAMES[month - 1],
+            monthNumber: month,
+            year,
+            revenue: roundToTwo(monthlyRevenue),
+            target: headcountTarget,
+            achievement: headcountAchievement,
+            shortfall: headcountShortfall,
+          });
+        }
+
+        // Preserve signed shortfall for the next month.
+        previousHCShortfall = headcountShortfall;
+      });
+
+      const totalHeadcountTarget = monthlyHeadcountPerformance.reduce(
+        (total, item) => total + item.target,
+        0,
+      );
+
+      const totalHeadcountAchievement = monthlyHeadcountPerformance.reduce(
+        (total, item) => total + item.achievement,
+        0,
+      );
+
+      const totalHeadcountShortfall =
+        totalHeadcountAchievement - totalHeadcountTarget;
+
+      const baseHeadcountTarget = monthlyHeadcountTarget * orderedMonths.length;
+
       orderedMonths.forEach((month) => {
         const year = getPeriodYear(month, financialYearStart);
         const key = `${year}-${String(month).padStart(2, "0")}`;
@@ -1397,6 +1502,13 @@ const getDashboardData = async (req, res) => {
         target: roundToTwo(periodTarget),
         revenueAchievementPercentage,
         score,
+        
+        monthlyHeadcountTarget,
+        baseHeadcountTarget,
+        headcountTarget: totalHeadcountTarget,
+        headcountAchievement: totalHeadcountAchievement,
+        headcountShortfall: totalHeadcountShortfall,
+        headcountPerformance: monthlyHeadcountPerformance,
         newPCLs: newPCLCount,
         quotations: quotationsGenerated,
 
@@ -1663,7 +1775,6 @@ const getDashboardData = async (req, res) => {
         return;
       }
 
-      
       const period = getCommercialMonthYear(
         commercial,
         "ClinchedMonth",
@@ -1672,7 +1783,6 @@ const getDashboardData = async (req, res) => {
 
       if (!period) return;
 
-      
       if (
         !isWithinSelectedPeriod(
           period.year,
