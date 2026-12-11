@@ -996,6 +996,7 @@ useEffect(() => {
     approvalStatus,
       leadToWinFunnel,
       hoursOnSiteByAccount,
+       clientDeploymentReport = [],
     
   } = dashboard;
 
@@ -1621,6 +1622,82 @@ console.log("Annual Summary Employee:", employee);
     </>
   )}
 </section>
+
+
+<section className="bd-panel bd-client-deployment-report">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Client Deployment Report</h2>
+      <p>Clinched clients and their deployment details</p>
+    </div>
+  </div>
+
+  <div className="bd-table-wrapper">
+    <table className="bd-table bd-client-deployment-table">
+      <thead>
+        <tr>
+          <th>S.No.</th>
+          <th>Date of Deployment</th>
+          <th>Client Name</th>
+          <th>Location</th>
+          <th>Vertical</th>
+          <th>Headcount</th>
+          <th>ULM</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {clientDeploymentReport.map((item, index) => (
+          <tr key={`${item.sNo}-${item.clientName}-${index}`}>
+            <td>{item.sNo ?? index + 1}</td>
+
+            <td>
+              {item.dateOfDeployment
+                ? new Date(item.dateOfDeployment).toLocaleDateString(
+                    "en-IN",
+                    {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    }
+                  )
+                : "—"}
+            </td>
+
+            <td className="bd-employee-name">
+              {item.clientName || "—"}
+            </td>
+
+            <td>{item.location || "—"}</td>
+
+            <td>{item.vertical || "—"}</td>
+
+            <td>
+              {item.headcount == null
+                ? "—"
+                : formatNumber(item.headcount)}
+            </td>
+
+            <td>
+              {item.ulm == null
+                ? "—"
+                : `${formatNumber(item.ulm)}%`}
+            </td>
+          </tr>
+        ))}
+
+        {clientDeploymentReport.length === 0 && (
+          <tr>
+            <td colSpan="7" className="bd-empty">
+              No clinched client deployment records found for the selected filters.
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</section>
+
 
 <section className="bd-kpi-grid"></section>
        <section className="bd-kpi-grid">

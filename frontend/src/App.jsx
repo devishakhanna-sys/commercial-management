@@ -52,10 +52,10 @@ function App() {
   };
 
   return (
-      <BrowserRouter basename="/commertial">
-      <AppLayout theme={theme} toggleTheme={toggleTheme} />
-    </BrowserRouter>
-  );
+  <BrowserRouter basename="/commertial">
+    <AppLayout theme={theme} toggleTheme={toggleTheme} />
+  </BrowserRouter>
+);
 }
 
 export default App;

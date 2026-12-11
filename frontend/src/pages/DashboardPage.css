@@ -1601,3 +1601,160 @@
 }
 
 
+/* ==========================================
+   CLIENT DEPLOYMENT REPORT
+   DARK MODE (DEFAULT)
+========================================== */
+
+.bd-client-deployment-report {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.bd-client-deployment-report .bd-panel-heading {
+  margin-bottom: 18px;
+}
+
+.bd-client-deployment-report .bd-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #263244;
+  border-radius: 8px;
+}
+
+.bd-client-deployment-table {
+  width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* Table headings */
+.bd-client-deployment-table th {
+  padding: 14px 12px;
+  background: #1f2937;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid #374151;
+}
+
+/* Table data */
+.bd-client-deployment-table td {
+  padding: 14px 12px;
+  color: #e2e8f0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid #263244;
+}
+
+/* Column widths */
+.bd-client-deployment-table th:nth-child(1),
+.bd-client-deployment-table td:nth-child(1) {
+  width: 75px;
+  text-align: center;
+}
+
+.bd-client-deployment-table th:nth-child(2),
+.bd-client-deployment-table td:nth-child(2) {
+  width: 160px;
+}
+
+.bd-client-deployment-table th:nth-child(3),
+.bd-client-deployment-table td:nth-child(3) {
+  width: 250px;
+}
+
+.bd-client-deployment-table th:nth-child(4),
+.bd-client-deployment-table td:nth-child(4) {
+  width: 150px;
+}
+
+.bd-client-deployment-table th:nth-child(5),
+.bd-client-deployment-table td:nth-child(5) {
+  width: 140px;
+}
+
+.bd-client-deployment-table th:nth-child(6),
+.bd-client-deployment-table td:nth-child(6) {
+  width: 110px;
+  text-align: center;
+}
+
+.bd-client-deployment-table th:nth-child(7),
+.bd-client-deployment-table td:nth-child(7) {
+  width: 100px;
+  text-align: center;
+}
+
+/* Row hover */
+.bd-client-deployment-table tbody tr:hover td {
+  background: #1f2937;
+}
+
+.bd-client-deployment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================
+   CLIENT DEPLOYMENT REPORT
+   LIGHT MODE
+========================================== */
+
+.app-layout[data-theme="light"] .bd-client-deployment-report .bd-table-wrapper {
+  border-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .bd-client-deployment-table th {
+  background: #f1f5f9;
+  color: #334155;
+  border-bottom-color: #cbd5e1;
+}
+
+.app-layout[data-theme="light"] .bd-client-deployment-table td {
+  background: #ffffff;
+  color: #334155;
+  border-bottom-color: #e2e8f0;
+}
+
+.app-layout[data-theme="light"] .bd-client-deployment-table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.app-layout[data-theme="light"] .bd-client-deployment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 768px) {
+  .bd-client-deployment-report {
+    padding: 15px;
+  }
+
+  .bd-client-deployment-table {
+    min-width: 900px;
+  }
+
+  .bd-client-deployment-table th,
+  .bd-client-deployment-table td {
+    padding: 11px 9px;
+    font-size: 11px;
+  }
+}
+
+
+

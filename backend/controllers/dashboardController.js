@@ -251,6 +251,8 @@ const getDashboardData = async (req, res) => {
         MonthlyTargetValue,
         QuarterlyTarget,
         AnnualTarget,
+         HeadcountTarget,
+    DateOfDeployment,
         ULM_Percentage,
           DeploymentLocation,
     Vertical
@@ -1640,6 +1642,81 @@ const getDashboardData = async (req, res) => {
 
     const totalHours = totalVisitMinutes / 60;
 
+    // Client Deployment Report - Clinched Business Only
+
+    // Client Deployment Report - Clinched Business Only
+    const clientDeploymentReport = [];
+
+    const selectedEmployeeMap = new Map(
+      selectedEmployees.map((employee) => [
+        normalizeText(employee.EmployeeRegNo),
+        employee,
+      ]),
+    );
+
+    const deploymentReportMap = new Map();
+
+    commercials.forEach((commercial) => {
+      const status = normalizeText(commercial.Status);
+
+      if (!["clinched", "active"].includes(status)) {
+        return;
+      }
+
+      
+      const period = getCommercialMonthYear(
+        commercial,
+        "ClinchedMonth",
+        "ClinchedYear",
+      );
+
+      if (!period) return;
+
+      
+      if (
+        !isWithinSelectedPeriod(
+          period.year,
+          period.month,
+          financialYearStart,
+          selectedMonths,
+          selectedDateMonthKeys,
+        )
+      ) {
+        return;
+      }
+
+      const employee = selectedEmployeeMap.get(
+        normalizeText(commercial.EmployeeRegNo),
+      );
+
+      if (!employee) return;
+
+      const clientName = String(commercial.Customer || "").trim();
+
+      if (!clientName) return;
+
+      // Avoid duplicate rows for the same BD and client
+      const uniqueKey = `${normalizeText(employee.EmployeeRegNo)}_${normalizeText(clientName)}`;
+
+      if (deploymentReportMap.has(uniqueKey)) return;
+
+      deploymentReportMap.set(uniqueKey, {
+        dateOfDeployment: employee.DateOfDeployment || null,
+        clientName,
+        location: employee.DeploymentLocation || "",
+        vertical: employee.Vertical || "",
+        headcount: employee.HeadcountTarget ?? null,
+        ulm: employee.ULM_Percentage ?? null,
+      });
+    });
+
+    clientDeploymentReport.push(
+      ...Array.from(deploymentReportMap.values()).map((item, index) => ({
+        sNo: index + 1,
+        ...item,
+      })),
+    );
+
     const managementDashboard = {
       // filters: {
       //   financialYear: `${financialYearStart}-${String(
@@ -1730,6 +1807,7 @@ const getDashboardData = async (req, res) => {
         },
       },
       scorecardGraph,
+      clientDeploymentReport,
     };
 
     return res.status(200).json({
