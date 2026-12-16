@@ -523,6 +523,10 @@ const getDashboardData = async (req, res) => {
       const monthlyTarget = toNumber(employee.MonthlyTargetValue);
       const annualTarget = toNumber(employee.AnnualTarget);
 
+      const monthlyHeadcountTarget = toNumber(employee.HeadcountTarget);
+      const quarterlyHeadcountTarget = monthlyHeadcountTarget * 3;
+      const annualHeadcountTarget = monthlyHeadcountTarget * 12;
+
       const aprOctTarget = monthlyTarget * 7;
 
       const approvedRecords = employeeCommercials.filter(
@@ -638,6 +642,9 @@ const getDashboardData = async (req, res) => {
           monthlyTarget,
           quarterlyTarget: toNumber(employee.QuarterlyTarget),
           annualTarget,
+          monthlyHeadcountTarget,
+          quarterlyHeadcountTarget,
+          annualHeadcountTarget,
           ulmPercentage:
             employee.ULM_Percentage == null
               ? null
@@ -1502,7 +1509,7 @@ const getDashboardData = async (req, res) => {
         target: roundToTwo(periodTarget),
         revenueAchievementPercentage,
         score,
-        
+
         monthlyHeadcountTarget,
         baseHeadcountTarget,
         headcountTarget: totalHeadcountTarget,

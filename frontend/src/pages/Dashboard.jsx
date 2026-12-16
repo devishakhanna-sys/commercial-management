@@ -112,6 +112,12 @@ const [employeeProfiles, setEmployeeProfiles] = useState([]);
 const [monthlyReport, setMonthlyReport] = useState([]);
 const [monthlyReportLoading, setMonthlyReportLoading] = useState(false);
 const [monthlyReportError, setMonthlyReportError] = useState("");
+const [slide7Summary, setSlide7Summary] = useState(null);
+const [slide7Loading, setSlide7Loading] = useState(false);
+const [slide7Error, setSlide7Error] = useState("");
+const [slide11Summary, setSlide11Summary] = useState(null);
+const [slide11Loading, setSlide11Loading] = useState(false);
+const [slide11Error, setSlide11Error] = useState("");
 const [monthlyHeadcountByMonth, setMonthlyHeadcountByMonth] = useState({});
 const [monthIndex, setMonthIndex] = useState(0);
 
@@ -964,6 +970,118 @@ useEffect(() => {
     isMounted = false;
   };
 }, [bd, quarter, financialYear]);
+useEffect(() => {
+  let isMounted = true;
+
+  const fetchSlide7Summary = async () => {
+    if (bd === "ALL") {
+      setSlide7Summary(null);
+      setSlide7Error("");
+      setSlide7Loading(false);
+      return;
+    }
+
+    try {
+      setSlide7Loading(true);
+      setSlide7Error("");
+      setSlide7Summary(null);
+
+      const response = await axios.get(
+        `${API_URL}/api/powerpoint/slide7-summary`,
+        {
+          params: {
+            employeeRegNo: bd,
+            financialYear,
+          },
+        }
+      );
+
+      if (!isMounted) return;
+
+      if (response.data?.success) {
+        setSlide7Summary(response.data);
+      } else {
+        setSlide7Error(
+          response.data?.message ||
+            "Unable to fetch Slide 7 summary."
+        );
+      }
+    } catch (err) {
+      console.error("Slide 7 summary API error:", err);
+
+      if (isMounted) {
+        setSlide7Summary(null);
+        setSlide7Error(
+          err.response?.data?.message ||
+            "Unable to fetch Slide 7 summary."
+        );
+      }
+    } finally {
+      if (isMounted) {
+        setSlide7Loading(false);
+      }
+    }
+  };
+
+  fetchSlide7Summary();
+
+  return () => {
+    isMounted = false;
+  };
+}, [bd, financialYear]);
+
+
+useEffect(() => {
+  let isMounted = true;
+
+  const fetchSlide11Summary = async () => {
+    if (!bd || bd === "ALL") {
+      setSlide11Summary(null);
+      setSlide11Error("");
+      return;
+    }
+
+    try {
+      setSlide11Loading(true);
+      setSlide11Error("");
+
+      const response = await axios.get(
+        `${API_URL}/api/powerpoint/slide11-summary`,
+        {
+          params: {
+            employeeRegNo: bd,
+            financialYear,
+          },
+        }
+      );
+
+      if (isMounted) {
+        setSlide11Summary(response.data);
+      }
+    } catch (error) {
+      console.error("Slide 11 summary error:", error);
+
+      if (isMounted) {
+        setSlide11Summary(null);
+        setSlide11Error(
+          error.response?.data?.message ||
+            "Unable to load Slide 11 summary."
+        );
+      }
+    } finally {
+      if (isMounted) {
+        setSlide11Loading(false);
+      }
+    }
+  };
+
+  fetchSlide11Summary();
+
+  return () => {
+    isMounted = false;
+  };
+}, [bd, financialYear]);
+
 
   if (loading && !dashboard) {
     return (
@@ -1417,14 +1535,17 @@ console.log("Annual Summary Employee:", employee);
     </tr>
 
     {/* Headcount Target Row */}
-    <tr>
-      <td>Headcount Target (26/month)</td>
-      <td>78</td>
-      <td>78</td>
-      <td>78</td>
-      <td>78</td>
-      <td>312</td>
-    </tr>
+  {/* Headcount Target Row */}
+<tr>
+  <td>
+    Headcount Target ({Number(employee.monthlyHeadcountTarget ?? 0)}/month)
+  </td>
+  <td>{Number(employee.quarterlyHeadcountTarget ?? 0)}</td>
+  <td>{Number(employee.quarterlyHeadcountTarget ?? 0)}</td>
+  <td>{Number(employee.quarterlyHeadcountTarget ?? 0)}</td>
+  <td>{Number(employee.quarterlyHeadcountTarget ?? 0)}</td>
+  <td>{Number(employee.annualHeadcountTarget ?? 0)}</td>
+</tr>
   </Fragment>
 );
 
@@ -1491,6 +1612,243 @@ console.log("Annual Summary Employee:", employee);
     </table>
   </div>
 </section>
+
+<section className="bd-panel bd-slide7-summary">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Qtr 1 Shortfall-Billing Value and Headcount</h2>
+      {/* <p>Billing Value and Headcount </p> */}
+    </div>
+  </div>
+
+  {bd === "ALL" ? (
+    <p>Select a BD to view the Q1 Performance Summary.</p>
+  ) : slide7Loading ? (
+    <p>Loading Q1 performance summary...</p>
+  ) : slide7Error ? (
+    <p>{slide7Error}</p>
+  ) : slide7Summary ? (
+    <>
+      <div className="bd-monthly-profile">
+        <div>
+          <span>Employee Name</span>
+          <strong>{slide7Summary.employeeName || "—"}</strong>
+        </div>
+
+        <div>
+          <span>Employee Reg No</span>
+          <strong>{slide7Summary.employeeRegNo || bd}</strong>
+        </div>
+
+        <div>
+          <span>Financial Year</span>
+          <strong>{slide7Summary.financialYear}</strong>
+        </div>
+
+        <div>
+          <span>Review Period</span>
+          <strong>Q1 (April – June)</strong>
+        </div>
+      </div>
+
+      <div className="bd-table-wrapper">
+        <table className="bd-table">
+          <thead>
+            <tr>
+              <th>Particulars</th>
+              <th>Q1 Target</th>
+              <th>Q1 Achievement</th>
+              <th>Shortfall / Variance</th>
+              <th>Percentage</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td><strong>Billing Value</strong></td>
+              <td>
+                {formatLakhs(slide7Summary.billingValue.target / 100000)}
+              </td>
+              <td>
+                {formatLakhs(slide7Summary.billingValue.achievement / 100000)}
+              </td>
+             <td>
+  -{formatLakhs(slide7Summary.billingValue.shortfall / 100000)}
+</td>
+<td>
+  -{formatNumber(slide7Summary.billingValue.shortfallPercent)}%
+</td>
+            </tr>
+
+            <tr>
+              <td><strong>Headcount</strong></td>
+              <td>{formatNumber(slide7Summary.headcount.target)}</td>
+              <td>{formatNumber(slide7Summary.headcount.achievement)}</td>
+              <td>
+                -{formatNumber(Math.abs(slide7Summary.headcount.variance))}
+              </td>
+              <td>
+                -{formatNumber(slide7Summary.headcount.variancePercent)}%
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </>
+  ) : (
+    <p>No Q1 performance summary available.</p>
+  )}
+</section>
+
+
+
+<section className="bd-panel bd-slide11-summary">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Qtr-2 & Qtr-3 Projection (Forecast)</h2>
+      <p>New Business Revenue and Headcount Performance</p>
+    </div>
+  </div>
+
+  {bd === "ALL" ? (
+    <div className="bd-monthly-empty">
+      Select a BD to view Q2 and Q3 projection performance.
+    </div>
+  ) : slide11Loading ? (
+    <div className="bd-monthly-empty">
+      <RefreshCw className="loading-icon" size={20} />
+      Loading Q2 and Q3 performance...
+    </div>
+  ) : slide11Error ? (
+    <div className="bd-monthly-empty bd-monthly-error">
+      {slide11Error}
+    </div>
+  ) : slide11Summary ? (
+    <>
+      <div className="bd-monthly-profile">
+        <div>
+          <span>Employee Name</span>
+          <strong>{slide11Summary.employeeName || "—"}</strong>
+        </div>
+
+        <div>
+          <span>Employee Reg No</span>
+          <strong>{slide11Summary.employeeRegNo || bd}</strong>
+        </div>
+
+        <div>
+          <span>Financial Year</span>
+          <strong>{slide11Summary.financialYear}</strong>
+        </div>
+
+        <div>
+          <span>Review Period</span>
+          <strong>Q2 – Q3</strong>
+        </div>
+      </div>
+
+      
+<div className="bd-table-wrapper bd-slide11-table-wrapper">
+  <table className="bd-table bd-slide11-table">
+    <thead>
+      <tr>
+        <th>Period</th>
+        <th>New Business Revenue</th>
+        <th>Total Projected Revenue</th>
+        <th>New Business Headcount</th>
+        <th>Total Projected Headcount</th>
+        <th>Pipeline / Remarks</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr className="bd-slide11-total">
+        <td colSpan="6">Quarter 2 (July – September)</td>
+      </tr>
+
+      {["July", "August", "September"].map((month) => (
+        <tr key={month}>
+          <td>{month}</td>
+          <td>
+            {formatLakhs(
+              slide11Summary.months[month].revenueAchievement / 100000
+            )}
+          </td>
+          <td>—</td>
+          <td>
+            {formatNumber(
+              slide11Summary.months[month].headcountAchievement
+            )} Nos
+          </td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+      ))}
+
+      <tr className="bd-slide11-total">
+        <td>Q2 Projection Total</td>
+        <td>
+          {formatLakhs(
+            slide11Summary.q2Total.revenueAchievement / 100000
+          )}
+        </td>
+        <td>—</td>
+        <td>
+          {formatNumber(slide11Summary.q2Total.headcountAchievement)} Nos
+        </td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+
+      <tr className="bd-slide11-total">
+        <td colSpan="6">Quarter 3 (October – December)</td>
+      </tr>
+
+      {["October", "November", "December"].map((month) => (
+        <tr key={month}>
+          <td>{month}</td>
+          <td>
+            {formatLakhs(
+              slide11Summary.months[month].revenueAchievement / 100000
+            )}
+          </td>
+          <td>—</td>
+          <td>
+            {formatNumber(
+              slide11Summary.months[month].headcountAchievement
+            )} Nos
+          </td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+      ))}
+
+      <tr className="bd-slide11-total">
+        <td>Q3 Projection Total</td>
+        <td>
+          {formatLakhs(
+            slide11Summary.q3Total.revenueAchievement / 100000
+          )}
+        </td>
+        <td>—</td>
+        <td>
+          {formatNumber(slide11Summary.q3Total.headcountAchievement)} Nos
+        </td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+    </>
+  ) : (
+    <div className="bd-monthly-empty">
+      No Q2 and Q3 performance data available.
+    </div>
+  )}
+</section>
+
+
 
 <section className="bd-panel bd-monthly-performance">
   <div className="bd-panel-heading">

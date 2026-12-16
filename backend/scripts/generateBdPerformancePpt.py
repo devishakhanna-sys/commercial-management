@@ -8,7 +8,7 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
-
+from pptx.enum.text import MSO_AUTO_SIZE
 
 
 
@@ -107,6 +107,190 @@ def set_shape_text(slide, shape_id, new_text):
                 run.text = ""
 
         return
+
+    
+
+# def set_shape_text_fit(slide, shape_id, new_text, base_font_size=None):
+
+#     for shape in slide.shapes:
+
+#         if shape.shape_id != shape_id:
+#             continue
+
+#         if not shape.has_text_frame:
+#             return
+
+#         text_frame = shape.text_frame
+
+#         # Capture original template font size
+#         original_font_size = None
+
+#         for paragraph in text_frame.paragraphs:
+#             for run in paragraph.runs:
+#                 if run.font.size is not None:
+#                     original_font_size = run.font.size.pt
+#                     break
+
+#             if original_font_size is not None:
+#                 break
+
+#         if base_font_size is not None:
+#             starting_size = float(base_font_size)
+#         elif original_font_size is not None:
+#             starting_size = original_font_size
+#         else:
+#             starting_size = 36.0
+
+#         # Replace existing text
+#         set_shape_text(slide, shape_id, new_text)
+
+#         text_frame = shape.text_frame
+
+#         text_frame.word_wrap = False
+#         text_frame.auto_size = MSO_AUTO_SIZE.NONE
+
+#         # Available text-box dimensions
+#         available_width = (
+#             shape.width
+#             - text_frame.margin_left
+#             - text_frame.margin_right
+#         ) / 12700
+
+#         available_height = (
+#             shape.height
+#             - text_frame.margin_top
+#             - text_frame.margin_bottom
+#         ) / 12700
+
+#         lines = str(new_text).splitlines() or [str(new_text)]
+
+#         longest_line = max(len(line) for line in lines)
+#         line_count = max(len(lines), 1)
+
+#         width_font_size = (
+#             available_width / (longest_line * 0.62)
+#             if longest_line > 0 else starting_size
+#         )
+
+#         height_font_size = (
+#             available_height / (line_count * 1.25)
+#         )
+
+#         fitted_size = min(
+#             starting_size,
+#             width_font_size,
+#             height_font_size
+#         )
+
+#         fitted_size = max(12, fitted_size)
+
+#         # Apply fitted font size
+#         for paragraph in text_frame.paragraphs:
+#             for run in paragraph.runs:
+#                 run.font.size = Pt(fitted_size)
+
+#         print(
+#             f"Achievement fit | Shape: {shape_id} | "
+#             f"Font size: {fitted_size:.1f} pt",
+#             file=sys.stderr
+#         )
+
+#         return
+
+
+def set_shape_text_fit(slide, shape_id, new_text, base_font_size=None):
+
+    for shape in slide.shapes:
+
+        if shape.shape_id != shape_id:
+            continue
+
+        if not shape.has_text_frame:
+            return
+
+        text_frame = shape.text_frame
+
+        # Capture original template font size
+        original_font_size = None
+
+        for paragraph in text_frame.paragraphs:
+            for run in paragraph.runs:
+                if run.font.size is not None:
+                    original_font_size = run.font.size.pt
+                    break
+
+            if original_font_size is not None:
+                break
+
+        if base_font_size is not None:
+            starting_size = float(base_font_size)
+        elif original_font_size is not None:
+            starting_size = original_font_size
+        else:
+            starting_size = 36.0
+
+        # Replace existing text
+        set_shape_text(slide, shape_id, new_text)
+
+        text_frame = shape.text_frame
+
+        text_frame.word_wrap = False
+        text_frame.auto_size = MSO_AUTO_SIZE.NONE
+
+        # Available text-box dimensions
+        available_width = (
+            shape.width
+            - text_frame.margin_left
+            - text_frame.margin_right
+        ) / 12700
+
+        available_height = (
+            shape.height
+            - text_frame.margin_top
+            - text_frame.margin_bottom
+        ) / 12700
+
+        lines = str(new_text).splitlines() or [str(new_text)]
+
+        longest_line = max(len(line) for line in lines)
+        line_count = max(len(lines), 1)
+
+        width_font_size = (
+            available_width / (longest_line * 0.62)
+            if longest_line > 0 else starting_size
+        )
+
+        height_font_size = (
+            available_height / (line_count * 1.25)
+        )
+
+        fitted_size = min(
+            starting_size,
+            width_font_size,
+            height_font_size
+        )
+
+        fitted_size = max(12, fitted_size)
+
+        # Apply font size AND correct paragraph spacing
+        for paragraph in text_frame.paragraphs:
+
+            paragraph.line_spacing = Pt(fitted_size * 1.1)
+            paragraph.space_before = Pt(0)
+            paragraph.space_after = Pt(0)
+
+            for run in paragraph.runs:
+                run.font.size = Pt(fitted_size)
+
+        print(
+            f"Achievement fit | Shape: {shape_id} | "
+            f"Font size: {fitted_size:.1f} pt | "
+            f"Line spacing: {fitted_size * 1.1:.1f} pt",
+            file=sys.stderr
+        )
+
+        return
+
 
 
 def set_cell_text(cell, value):
@@ -291,7 +475,10 @@ def metric_text(value, headcount=None):
     result = format_lakhs_short(value)
 
     if headcount is not None:
-        result += f"\n{headcount} Nos"
+        if isinstance(headcount, str):
+            result += f"\n{headcount}"
+        else:
+            result += f"\n{format_headcount(headcount)}"
     else:
         result += "\nHC: —"
 
@@ -315,6 +502,53 @@ def get_month_customers(data, month):
 def get_period_data(performance, period):
 
     return performance.get(period, {})
+
+def get_headcount_data(performance):
+    return performance.get("headcount", {})
+
+
+def get_headcount_month_data(performance, month):
+    return (
+        get_headcount_data(performance)
+        .get("months", {})
+        .get(month, {})
+    )
+
+
+def get_headcount_period_data(performance, period):
+    return (
+        get_headcount_data(performance)
+        .get(period, {})
+    )
+
+
+def format_headcount(value):
+    return f"{number(value):.0f} Nos"
+
+
+
+def format_headcount_variance(value):
+    return f"-{abs(number(value)):.0f} Nos"
+
+
+def format_shortfall_lakhs(value):
+    return f"-₹{abs(number(value)) / 100000:.2f} L"
+
+
+def format_shortfall_percent(value):
+    return f"-{abs(number(value)):.2f}%"
+
+
+def shortfall_metric_text(value, headcount=None):
+    result = format_shortfall_lakhs(value)
+
+    if headcount is not None:
+        result += f"\n{headcount}"
+    else:
+        result += "\nHC: —"
+
+    return result
+
 
 
 
@@ -482,6 +716,19 @@ def populate_slide_2(presentation, data):
         performance, "annualTarget", "AnnualTarget"
     )
 
+    # Database-based Magic Number HC targets
+    hc = get_headcount_data(performance)
+
+    monthly_hc_target = number(
+        hc.get(
+            "monthlyTarget",
+            employee.get("HeadcountTarget", 0)
+        )
+    )
+
+    quarterly_hc_target = monthly_hc_target * 3
+    annual_hc_target = monthly_hc_target * 12
+
     if table:
 
         quarter_targets = performance.get(
@@ -494,6 +741,7 @@ def populate_slide_2(presentation, data):
             ]
         )
 
+        # Revenue target row
         set_cell_text(
             table.cell(1, 0),
             "Magic Number — Value (₹ Lakhs)"
@@ -517,11 +765,22 @@ def populate_slide_2(presentation, data):
             format_lakhs(annual_target)
         )
 
-        for column in range(1, 6):
+        # Headcount target row
+        set_cell_text(
+            table.cell(2, 0),
+            f"Headcount Target ({format_headcount(monthly_hc_target)}/month)"
+        )
+
+        for column in range(1, 5):
             set_cell_text(
                 table.cell(2, column),
-                ""
+                format_headcount(quarterly_hc_target)
             )
+
+        set_cell_text(
+            table.cell(2, 5),
+            format_headcount(annual_hc_target)
+        )
 
     set_shape_text(
         slide,
@@ -532,25 +791,23 @@ def populate_slide_2(presentation, data):
         )
     )
 
-    # Read HeadcountTarget directly from EmployeeMaster.
-    headcount_target = employee.get("HeadcountTarget")
-
-    if headcount_target is not None:
-        headcount_text = f"{number(headcount_target):.2f}"
-    else:
-        headcount_text = "Not available in database"
-
     set_shape_text(
         slide,
         17,
-        f"Headcount Target:- {headcount_text}"
+        f"Headcount Target:- {format_headcount(monthly_hc_target)}"
     )
 
     set_shape_text(
         slide,
         18,
-        "Headcount target breakdown pending confirmation."
+        (
+            f"Base Monthly HC Target: {format_headcount(monthly_hc_target)} | "
+            f"Selected Period HC Target: {format_headcount(hc.get('target', 0))} | "
+            f"HC Achievement: {format_headcount(hc.get('achievement', 0))} | "
+            f"HC Shortfall: {format_headcount_variance(hc.get('shortfall', 0))}"
+        )
     )
+
 
 
 
@@ -585,20 +842,37 @@ def populate_slide_3(presentation, data):
         )
     )
 
+    q1_hc = get_headcount_period_data(
+        performance,
+        "q1"
+    )
+
+    # Target - Shape 11
     set_shape_text(
         slide, 11,
-        metric_text(target)
+        metric_text(
+            target,
+            q1_hc.get("target", 0)
+        )
     )
 
-    set_shape_text(
+    # Achievement - Shape 12 (auto-fit)
+    set_shape_text_fit(
         slide, 12,
-        metric_text(achievement)
+        metric_text(
+            achievement,
+            q1_hc.get("achievement", 0)
+        )
     )
 
+    # Shortfall/Excess - Shape 16
     set_shape_text(
         slide, 16,
-        metric_text(
-            shortfall if shortfall > 0 else excess
+        shortfall_metric_text(
+            shortfall if shortfall > 0 else excess,
+            format_headcount_variance(
+                q1_hc.get("shortfall", 0)
+            )
         )
     )
 
@@ -608,7 +882,6 @@ def populate_slide_3(presentation, data):
         achievement,
         "Qtr-1 Grand Total"
     )
-
 
 
 
@@ -628,6 +901,7 @@ def populate_q1_month_slide(
         month
     )
 
+    # Revenue calculations - unchanged
     target = number(month_data.get("target"))
     achievement = number(month_data.get("achievement"))
 
@@ -647,35 +921,94 @@ def populate_q1_month_slide(
 
     gap = shortfall if shortfall > 0 else excess
 
+    # Headcount data - unchanged
+    hc_data = get_headcount_month_data(
+        performance,
+        month
+    )
+
+    hc_target = hc_data.get("target", 0)
+    hc_achievement = hc_data.get("achievement", 0)
+
+    hc_variance = format_headcount_variance(
+        hc_data.get("shortfall", 0)
+    )
+
+    shortfall_text = shortfall_metric_text(
+        gap,
+        hc_variance
+    )
+
+    # APRIL - Slide 4
     if month == "April":
 
-        set_shape_text(slide, 16, metric_text(target))
-        # set_shape_text(slide, 18, format_lakhs_short(achievement))
+        # Target - Shape 16
+        set_shape_text(
+            slide, 16,
+            metric_text(target, hc_target)
+        )
 
-        set_shape_text(slide, 18, format_lakhs_short(achievement))
-        set_shape_text(slide, 24, metric_text(gap))
+        # Achievement - Shape 18 (auto-fit)
+        set_shape_text_fit(
+            slide, 18,
+            metric_text(achievement, hc_achievement)
+        )
 
+        # Shortfall/Excess - Shape 24
+        set_shape_text(
+            slide, 24,
+            shortfall_text
+        )
+
+    # MAY - Slide 5
     elif month == "May":
 
-        set_shape_text(slide, 16, metric_text(target))
-        set_shape_text(slide, 24, metric_text(achievement))
-        set_shape_text(slide, 17, metric_text(gap))
+        # Target - Shape 16
+        set_shape_text(
+            slide, 16,
+            metric_text(target, hc_target)
+        )
 
+        # Achievement - Shape 17 (auto-fit)
+        set_shape_text_fit(
+            slide, 17,
+            metric_text(achievement, hc_achievement)
+        )
+
+        # Shortfall/Excess - Shape 24
+        set_shape_text(
+            slide, 24,
+            shortfall_text
+        )
+
+    # JUNE - Slide 6
     elif month == "June":
 
-        set_shape_text(slide, 16, metric_text(target))
-        set_shape_text(slide, 18, format_lakhs_short(achievement))
-        set_shape_text(slide, 24, metric_text(gap))
+        # Target - Shape 24
+        set_shape_text(
+            slide, 24,
+            metric_text(target, hc_target)
+        )
 
+        # Achievement - Shape 18 (auto-fit)
+        set_shape_text_fit(
+            slide, 18,
+            metric_text(achievement, hc_achievement)
+        )
+
+        # Shortfall/Excess - Shape 16
+        set_shape_text(
+            slide, 16,
+            shortfall_text
+        )
+
+    # Customer table - unchanged
     fill_customer_table(
         slide,
         get_month_customers(data, month),
         achievement,
         f"{month} Grand Total"
     )
-
-
-
 
 def populate_slide_7(presentation, data):
 
@@ -687,65 +1020,138 @@ def populate_slide_7(presentation, data):
     q1 = get_period_data(performance, "q1")
 
     set_shape_text(
-        slide, 7,
+        slide,
+        7,
         employee.get("EmployeeName", "")
     )
 
     table = get_table(slide)
 
-    if table:
+    if table is None:
+        return
 
-        target = number(q1.get("target"))
-        achievement = number(q1.get("achievement"))
+    # ==========================================
+    # REVENUE - Q1
+    # ==========================================
 
-        shortfall = number(
-            q1.get(
-                "shortfall",
-                max(target - achievement, 0)
-            )
+    target = number(q1.get("target"))
+    achievement = number(q1.get("achievement"))
+
+    # Calculate shortfall directly
+    shortfall = max(target - achievement, 0)
+
+    shortfall_percent = (
+        (shortfall / target) * 100
+        if target > 0 else 0
+    )
+
+    set_cell_text(
+        table.cell(1, 0),
+        "Billing Value (₹ Lakhs)"
+    )
+
+    set_cell_text(
+        table.cell(1, 1),
+        format_lakhs(target)
+    )
+
+    set_cell_text(
+        table.cell(1, 2),
+        format_lakhs(achievement)
+    )
+
+    set_cell_text(
+        table.cell(1, 3),
+        format_shortfall_lakhs(shortfall)
+    )
+
+    set_cell_text(
+        table.cell(1, 4),
+        format_shortfall_percent(shortfall_percent)
+    )
+
+    # ==========================================
+    # HEADCOUNT - Q1
+    # ==========================================
+
+    q1_hc = get_headcount_period_data(
+        performance,
+        "q1"
+    )
+
+    hc_data = get_headcount_data(performance)
+
+    # Use the same base target as Slide 2
+    monthly_hc_target = number(
+        hc_data.get(
+            "monthlyTarget",
+            employee.get("HeadcountTarget", 0)
         )
+    )
 
-        shortfall_percent = (
-            (shortfall / target) * 100
-            if target > 0 else 0
-        )
+    hc_target = monthly_hc_target * 3
 
-        set_cell_text(
-            table.cell(1, 0),
-            "Billing Value (₹ Lakhs)"
-        )
+    hc_achievement = number(
+        q1_hc.get("achievement")
+    )
 
-        set_cell_text(
-            table.cell(1, 1),
-            format_lakhs(target)
-        )
+    # Signed variance against base Q1 target
+    hc_variance = hc_achievement - hc_target
 
-        set_cell_text(
-            table.cell(1, 2),
-            format_lakhs(achievement)
-        )
+    hc_variance_percent = (
+        (abs(hc_variance) / hc_target) * 100
+        if hc_target > 0 else 0
+    )
 
-        set_cell_text(
-            table.cell(1, 3),
-            format_lakhs(shortfall)
-        )
+    set_cell_text(
+        table.cell(2, 0),
+        "Headcount (HC)"
+    )
 
-        set_cell_text(
-            table.cell(1, 4),
-            format_percent(shortfall_percent)
-        )
+    set_cell_text(
+        table.cell(2, 1),
+        format_headcount(hc_target)
+    )
 
-        
-        set_cell_text(
-            table.cell(2, 0),
-            "Headcount (HC) — Data pending"
-        )
+    set_cell_text(
+        table.cell(2, 2),
+        format_headcount(hc_achievement)
+    )
 
-        for column in range(1, 5):
-            set_cell_text(
-                table.cell(2, column),
-                ""
-            )
+    set_cell_text(
+        table.cell(2, 3),
+        format_headcount_variance(hc_variance)
+    )
+
+    set_cell_text(
+        table.cell(2, 4),
+        format_shortfall_percent(hc_variance_percent)
+    )
+
+    # ==========================================
+    # DEBUG - PRINT VALUES TO TERMINAL
+    # ==========================================
+
+    print(
+        "SLIDE 7 Q1 VALUES:",
+        file=sys.stderr
+    )
+
+    print(
+        {
+            "revenue_target": target,
+            "revenue_achievement": achievement,
+            "revenue_shortfall": shortfall,
+            "revenue_shortfall_percent": shortfall_percent,
+            "monthly_hc_target": monthly_hc_target,
+            "q1_hc_target": hc_target,
+            "q1_hc_achievement": hc_achievement,
+            "q1_hc_variance": hc_variance,
+            "q1_hc_variance_percent": hc_variance_percent,
+        },
+        file=sys.stderr
+    )
+
 
 
 
@@ -766,6 +1172,7 @@ def populate_q2_month_slide(
         month
     )
 
+    # Revenue calculations - unchanged
     target = number(month_data.get("target"))
     achievement = number(month_data.get("achievement"))
 
@@ -785,47 +1192,89 @@ def populate_q2_month_slide(
 
     gap = shortfall if shortfall > 0 else excess
 
-    # if month == "July":
+    # Headcount data - unchanged
+    hc_data = get_headcount_month_data(
+        performance,
+        month
+    )
 
-    #     set_shape_text(slide, 24, metric_text(target))
-    #     set_shape_text(slide, 18, format_lakhs_short(achievement))
-    #     set_shape_text(slide, 16, metric_text(gap))
+    hc_target = hc_data.get("target", 0)
+    hc_achievement = hc_data.get("achievement", 0)
 
-    # if month == "July":
-    # set_shape_text(slide, 24, metric_text(target))
-    # set_shape_text(slide, 18, format_lakhs_short(achievement))
-    # set_shape_text(slide, 16, metric_text(gap))
+    hc_variance = format_headcount_variance(
+        hc_data.get("shortfall", 0)
+    )
 
-    # for shape in slide.shapes:
-    #     if shape.shape_id == 18 and shape.has_text_frame:
-    #         for paragraph in shape.text_frame.paragraphs:
-    #             for run in paragraph.runs:
-    #                 run.font.size = Pt(42)
+    shortfall_text = shortfall_metric_text(
+        gap,
+        hc_variance
+    )
 
-    # elif month == "August":
+    # JULY - Slide 8
     if month == "July":
-        set_shape_text(slide, 24, metric_text(target))
-        set_shape_text(slide, 18, format_lakhs_short(achievement))
-        set_shape_text(slide, 16, metric_text(gap))
 
-        for shape in slide.shapes:
-            if shape.shape_id == 18 and shape.has_text_frame:
-                for paragraph in shape.text_frame.paragraphs:
-                    for run in paragraph.runs:
-                        run.font.size = Pt(42)
+        # Target - Shape 24
+        set_shape_text(
+            slide, 24,
+            metric_text(target, hc_target)
+        )
 
+        # Achievement - Shape 18 (24 pt font)
+        set_shape_text_fit(
+            slide, 18,
+            metric_text(achievement, hc_achievement),
+            base_font_size=24
+        )
+
+        # Shortfall/Excess - Shape 16
+        set_shape_text(
+            slide, 16,
+            shortfall_text
+        )
+
+    # AUGUST - Slide 9
     elif month == "August":
 
-        set_shape_text(slide, 24, metric_text(target))
-        set_shape_text(slide, 16, metric_text(achievement))
-        set_shape_text(slide, 28, metric_text(gap))
+        # Target - Shape 24
+        set_shape_text(
+            slide, 24,
+            metric_text(target, hc_target)
+        )
 
+        # Achievement - Shape 16
+        set_shape_text_fit(
+            slide, 16,
+            metric_text(achievement, hc_achievement)
+        )
+
+        # Shortfall/Excess - Shape 28
+        set_shape_text(
+            slide, 28,
+            shortfall_text
+        )
+
+    # SEPTEMBER - Slide 10
     elif month == "September":
 
-        set_shape_text(slide, 24, metric_text(target))
-        set_shape_text(slide, 16, metric_text(achievement))
-        set_shape_text(slide, 17, metric_text(gap))
+        # Target - Shape 24
+        set_shape_text(
+            slide, 24,
+            metric_text(target, hc_target)
+        )
 
+        # Achievement - Shape 16
+        set_shape_text_fit(
+            slide, 16,
+            metric_text(achievement, hc_achievement)
+        )
+
+        # Shortfall/Excess - Shape 17
+        set_shape_text(
+            slide, 17,
+            shortfall_text
+        )
+
+    # Customer table - unchanged
     fill_customer_table(
         slide,
         get_month_customers(data, month),
@@ -835,13 +1284,13 @@ def populate_q2_month_slide(
 
 
 
-
 def populate_slide_11(presentation, data):
 
     slide = presentation.slides[10]
 
     employee = data["employee"]
 
+    # BD Name
     set_shape_text(
         slide, 7,
         employee.get("EmployeeName", "")
@@ -849,23 +1298,95 @@ def populate_slide_11(presentation, data):
 
     table = get_table(slide)
 
-    if table:
+    if not table:
+        return
 
-        for row_index in range(1, len(table.rows)):
+    # Monthly achievement data
+    months = {
+        "July": 2,
+        "August": 3,
+        "September": 4,
+        "October": 7,
+        "November": 8,
+        "December": 9
+    }
 
-            for column_index in range(1, 6):
+    q2_revenue_total = 0
+    q2_hc_total = 0
 
-                set_cell_text(
-                    table.cell(row_index, column_index),
-                    ""
-                )
+    q3_revenue_total = 0
+    q3_hc_total = 0
 
-        set_cell_text(
-            table.cell(1, 5),
-            "Projection source pending confirmation"
+    for month, row_index in months.items():
+
+        month_data = get_month_data(
+            data["performance"],
+            month
         )
 
+        hc_data = get_headcount_month_data(
+            data["performance"],
+            month
+        )
+
+        revenue_achievement = number(
+            month_data.get("achievement", 0)
+        )
+
+        hc_achievement = number(
+            hc_data.get("achievement", 0)
+        )
+
+        # New Business - Revenue in Lakhs
+        set_cell_text(
+            table.cell(row_index, 1),
+            format_lakhs_short(revenue_achievement)
+        )
+
+        # New Business - Headcount
+        set_cell_text(
+            table.cell(row_index, 3),
+            format_headcount(hc_achievement)
+        )
+
+        # Accumulate quarterly totals
+        if month in ["July", "August", "September"]:
+
+            q2_revenue_total += revenue_achievement
+            q2_hc_total += hc_achievement
+
+        else:
+
+            q3_revenue_total += revenue_achievement
+            q3_hc_total += hc_achievement
+
+    # Q2 Projection Total - Row 5
+    set_cell_text(
+        table.cell(5, 1),
+        format_lakhs_short(q2_revenue_total)
+    )
+
+    set_cell_text(
+        table.cell(5, 3),
+        format_headcount(q2_hc_total)
+    )
+
+    # Q3 Projection Total - Row 10
+    set_cell_text(
+        table.cell(10, 1),
+        format_lakhs_short(q3_revenue_total)
+    )
+
+    set_cell_text(
+        table.cell(10, 3),
+        format_headcount(q3_hc_total)
+    )
+
+    # Total Projected and Pipeline / Remarks columns
+    # remain blank until their calculation rules are finalized.
+
     pending_note(slide, presentation)
+
 
 
 # ============================================================
@@ -977,6 +1498,72 @@ def populate_slides_15_16_17(presentation, data):
 
 
 
+def inspect_achievement_shape(presentation, slide_index, shape_id):
+
+    slide = presentation.slides[slide_index]
+
+    for shape in slide.shapes:
+
+        if shape.shape_id != shape_id:
+            continue
+
+        print("\n========== ACHIEVEMENT BOX DETAILS ==========", file=sys.stderr)
+
+        print("Slide:", slide_index + 1, file=sys.stderr)
+        print("Shape ID:", shape.shape_id, file=sys.stderr)
+        print("Shape Name:", shape.name, file=sys.stderr)
+
+        print(
+            "Width:", round(shape.width / 914400, 3), "inches",
+            file=sys.stderr
+        )
+        print(
+            "Height:", round(shape.height / 914400, 3), "inches",
+            file=sys.stderr
+        )
+
+        if shape.has_text_frame:
+
+            tf = shape.text_frame
+
+            print("Text:", repr(tf.text), file=sys.stderr)
+            print("Word Wrap:", tf.word_wrap, file=sys.stderr)
+            print("Auto Size:", tf.auto_size, file=sys.stderr)
+            print("Vertical Anchor:", tf.vertical_anchor, file=sys.stderr)
+
+            print("Margins:", file=sys.stderr)
+            print("Left:", tf.margin_left / 914400, file=sys.stderr)
+            print("Right:", tf.margin_right / 914400, file=sys.stderr)
+            print("Top:", tf.margin_top / 914400, file=sys.stderr)
+            print("Bottom:", tf.margin_bottom / 914400, file=sys.stderr)
+
+            for p_index, paragraph in enumerate(tf.paragraphs):
+
+                print("Paragraph:", p_index, file=sys.stderr)
+                print("Alignment:", paragraph.alignment, file=sys.stderr)
+                print("Space Before:", paragraph.space_before, file=sys.stderr)
+                print("Space After:", paragraph.space_after, file=sys.stderr)
+                print("Line Spacing:", paragraph.line_spacing, file=sys.stderr)
+
+                for run in paragraph.runs:
+
+                    print(
+                        "Run:", repr(run.text),
+                        "Font Size:",
+                        run.font.size.pt if run.font.size else None,
+                        file=sys.stderr
+                    )
+
+        print("============================================", file=sys.stderr, flush=True)
+
+        return
+
+    print(
+        f"Shape not found: Slide {slide_index + 1}, Shape {shape_id}",
+        file=sys.stderr,
+        flush=True
+    )
+
 
 def generate_ppt(data):
 
@@ -1063,6 +1650,12 @@ def generate_ppt(data):
     populate_slides_15_16_17(
         presentation, data
     )
+
+    inspect_achievement_shape(
+    presentation,
+    7,
+    18
+)
 
     
     presentation.save(str(output_path))

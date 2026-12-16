@@ -19,6 +19,21 @@ const MONTHS = [
   "March",
 ];
 
+const toNumber = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+};
+
+const HC_PERIODS = {
+  q1: [0, 1, 2],
+  q2: [3, 4, 5],
+  q3: [6, 7, 8],
+  q4: [9, 10, 11],
+  h1: [0, 1, 2, 3, 4, 5],
+  h2: [6, 7, 8, 9, 10, 11],
+  fy: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+};
+
 function parseFinancialYear(financialYear) {
   const match = /^(\d{4})-(\d{2})$/.exec(financialYear || "");
 
@@ -132,7 +147,7 @@ async function getEmployeeDetails(pool, employeeRegNo) {
 
   if (!result.recordset.length) {
     throw new Error(
-      `Employee \${employeeRegNo} was not found in EmployeeMaster.`,
+      `Employee ${employeeRegNo} was not found in EmployeeMaster.`,
     );
   }
 
@@ -287,7 +302,310 @@ function buildCustomerData(records) {
   };
 }
 
-function buildPerformanceData(apiRecord, employee) {
+// async function getHeadcountRevenueByMonth(
+//   pool,
+//   employeeRegNo,
+//   startYear,
+//   endYear,
+// ) {
+//   const result = await pool
+//     .request()
+//     .input("EmployeeRegNo", sql.NVarChar(100), employeeRegNo)
+//     .input("StartYear", sql.Int, startYear)
+//     .input("EndYear", sql.Int, endYear).query(`
+//       SELECT
+//         ClinchedMonth,
+//         ClinchedYear,
+//         SUM(
+//           TRY_CONVERT(DECIMAL(18, 2), TotalMonthlyRevenue)
+//         ) AS MonthlyRevenue
+//       FROM dbo.CommercialsData
+//       WHERE EmployeeRegNo = @EmployeeRegNo
+//         AND LOWER(LTRIM(RTRIM(Status))) = 'clinched'
+//         AND TRY_CONVERT(INT, ClinchedYear)
+//             BETWEEN @StartYear AND @EndYear
+//       GROUP BY
+//         ClinchedMonth,
+//         ClinchedYear
+//     `);
+
+//   const revenueMap = {};
+
+//   MONTHS.forEach((month) => {
+//     revenueMap[month] = 0;
+//   });
+
+//   const monthLookup = {
+//     apr: "April",
+//     may: "May",
+//     jun: "June",
+//     jul: "July",
+//     aug: "August",
+//     sep: "September",
+//     sept: "September",
+//     oct: "October",
+//     nov: "November",
+//     dec: "December",
+//     jan: "January",
+//     feb: "February",
+//     mar: "March",
+//   };
+
+//   result.recordset.forEach((row) => {
+//     const rawMonth = String(row.ClinchedMonth || "")
+//       .trim()
+//       .toLowerCase();
+
+//     const month =
+//       monthLookup[rawMonth.slice(0, 3)] ||
+//       MONTHS.find((item) => item.toLowerCase() === rawMonth);
+
+//     if (month) {
+//       revenueMap[month] += Number(row.MonthlyRevenue || 0);
+//     }
+//   });
+
+//   return revenueMap;
+// }
+
+async function getHeadcountRevenueByMonth(
+  pool,
+  employeeRegNo,
+  startYear,
+  endYear,
+) {
+  const result = await pool
+    .request()
+    .input("EmployeeRegNo", sql.NVarChar(100), employeeRegNo)
+    .input("StartYear", sql.Int, startYear)
+    .input("EndYear", sql.Int, endYear).query(`
+      WITH NormalizedRevenue AS
+      (
+        SELECT
+          CASE UPPER(LTRIM(RTRIM(ClinchedMonth)))
+            WHEN 'APRIL' THEN 4
+            WHEN 'APR' THEN 4
+            WHEN 'MAY' THEN 5
+            WHEN 'JUNE' THEN 6
+            WHEN 'JUN' THEN 6
+            WHEN 'JULY' THEN 7
+            WHEN 'JUL' THEN 7
+            WHEN 'AUGUST' THEN 8
+            WHEN 'AUG' THEN 8
+            WHEN 'SEPTEMBER' THEN 9
+            WHEN 'SEPT' THEN 9
+            WHEN 'SEP' THEN 9
+            WHEN 'OCTOBER' THEN 10
+            WHEN 'OCT' THEN 10
+            WHEN 'NOVEMBER' THEN 11
+            WHEN 'NOV' THEN 11
+            WHEN 'DECEMBER' THEN 12
+            WHEN 'DEC' THEN 12
+            WHEN 'JANUARY' THEN 1
+            WHEN 'JAN' THEN 1
+            WHEN 'FEBRUARY' THEN 2
+            WHEN 'FEB' THEN 2
+            WHEN 'MARCH' THEN 3
+            WHEN 'MAR' THEN 3
+            ELSE TRY_CONVERT(INT, ClinchedMonth)
+          END AS CalendarMonth,
+
+          TRY_CONVERT(INT, ClinchedYear) AS CalendarYear,
+
+          TRY_CONVERT(DECIMAL(18, 2), TotalMonthlyRevenue)
+            AS MonthlyRevenue
+
+        FROM dbo.CommercialsData
+
+        WHERE EmployeeRegNo = @EmployeeRegNo
+          AND LOWER(LTRIM(RTRIM(Status))) = 'clinched'
+          AND
+          (
+            (
+              TRY_CONVERT(INT, ClinchedYear) = @StartYear
+              AND
+              CASE UPPER(LTRIM(RTRIM(ClinchedMonth)))
+                WHEN 'APRIL' THEN 4
+                WHEN 'APR' THEN 4
+                WHEN 'MAY' THEN 5
+                WHEN 'JUNE' THEN 6
+                WHEN 'JUN' THEN 6
+                WHEN 'JULY' THEN 7
+                WHEN 'JUL' THEN 7
+                WHEN 'AUGUST' THEN 8
+                WHEN 'AUG' THEN 8
+                WHEN 'SEPTEMBER' THEN 9
+                WHEN 'SEPT' THEN 9
+                WHEN 'SEP' THEN 9
+                WHEN 'OCTOBER' THEN 10
+                WHEN 'OCT' THEN 10
+                WHEN 'NOVEMBER' THEN 11
+                WHEN 'NOV' THEN 11
+                WHEN 'DECEMBER' THEN 12
+                WHEN 'DEC' THEN 12
+                WHEN 'JANUARY' THEN 1
+                WHEN 'JAN' THEN 1
+                WHEN 'FEBRUARY' THEN 2
+                WHEN 'FEB' THEN 2
+                WHEN 'MARCH' THEN 3
+                WHEN 'MAR' THEN 3
+                ELSE TRY_CONVERT(INT, ClinchedMonth)
+              END BETWEEN 4 AND 12
+            )
+            OR
+            (
+              TRY_CONVERT(INT, ClinchedYear) = @EndYear
+              AND
+              CASE UPPER(LTRIM(RTRIM(ClinchedMonth)))
+                WHEN 'APRIL' THEN 4
+                WHEN 'APR' THEN 4
+                WHEN 'MAY' THEN 5
+                WHEN 'JUNE' THEN 6
+                WHEN 'JUN' THEN 6
+                WHEN 'JULY' THEN 7
+                WHEN 'JUL' THEN 7
+                WHEN 'AUGUST' THEN 8
+                WHEN 'AUG' THEN 8
+                WHEN 'SEPTEMBER' THEN 9
+                WHEN 'SEPT' THEN 9
+                WHEN 'SEP' THEN 9
+                WHEN 'OCTOBER' THEN 10
+                WHEN 'OCT' THEN 10
+                WHEN 'NOVEMBER' THEN 11
+                WHEN 'NOV' THEN 11
+                WHEN 'DECEMBER' THEN 12
+                WHEN 'DEC' THEN 12
+                WHEN 'JANUARY' THEN 1
+                WHEN 'JAN' THEN 1
+                WHEN 'FEBRUARY' THEN 2
+                WHEN 'FEB' THEN 2
+                WHEN 'MARCH' THEN 3
+                WHEN 'MAR' THEN 3
+                ELSE TRY_CONVERT(INT, ClinchedMonth)
+              END BETWEEN 1 AND 3
+            )
+          )
+      )
+
+      SELECT
+        CalendarMonth,
+        SUM(COALESCE(MonthlyRevenue, 0)) AS MonthlyRevenue
+      FROM NormalizedRevenue
+      WHERE CalendarMonth BETWEEN 1 AND 12
+      GROUP BY CalendarMonth
+    `);
+
+  const monthNames = {
+    1: "January",
+    2: "February",
+    3: "March",
+    4: "April",
+    5: "May",
+    6: "June",
+    7: "July",
+    8: "August",
+    9: "September",
+    10: "October",
+    11: "November",
+    12: "December",
+  };
+
+  const revenueMap = {};
+
+  MONTHS.forEach((month) => {
+    revenueMap[month] = 0;
+  });
+
+  result.recordset.forEach((row) => {
+    const month = monthNames[Number(row.CalendarMonth)];
+
+    if (month) {
+      revenueMap[month] = Number(row.MonthlyRevenue || 0);
+    }
+  });
+
+  return revenueMap;
+}
+
+function buildHeadcountPerformance(monthlyRevenueMap, employee, period) {
+  const monthlyHeadcountTarget = toNumber(employee.HeadcountTarget);
+  const monthlyRevenueTarget = toNumber(employee.MonthlyTargetValue);
+
+  const months = {};
+  let previousHCShortfall = 0;
+
+  // Calculate all 12 FY months sequentially for carry-forward.
+  MONTHS.forEach((month) => {
+    const monthlyRevenue = toNumber(monthlyRevenueMap[month]);
+
+    const achievement =
+      monthlyRevenueTarget > 0
+        ? Math.round(
+            (monthlyRevenue / monthlyRevenueTarget) * monthlyHeadcountTarget,
+          )
+        : 0;
+
+    const target = Math.max(0, monthlyHeadcountTarget - previousHCShortfall);
+
+    const shortfall = achievement - target;
+
+    months[month] = {
+      revenue: monthlyRevenue,
+      target,
+      achievement,
+      shortfall,
+    };
+
+    previousHCShortfall = shortfall;
+  });
+
+  const calculatePeriod = (periodMonths) => {
+    const target = periodMonths.reduce(
+      (total, month) => total + months[month].target,
+      0,
+    );
+
+    const achievement = periodMonths.reduce(
+      (total, month) => total + months[month].achievement,
+      0,
+    );
+
+    return {
+      target,
+      achievement,
+      shortfall: achievement - target,
+    };
+  };
+
+  const periods = {};
+
+  Object.entries(HC_PERIODS).forEach(([key, indexes]) => {
+    periods[key] = calculatePeriod(indexes.map((index) => MONTHS[index]));
+  });
+
+  const selectedMonths = HC_PERIODS[period.toLowerCase()] || [];
+
+  const selectedPeriod = calculatePeriod(
+    selectedMonths.map((index) => MONTHS[index]),
+  );
+
+  return {
+    monthlyTarget: monthlyHeadcountTarget,
+    target: selectedPeriod.target,
+    achievement: selectedPeriod.achievement,
+    shortfall: selectedPeriod.shortfall,
+    months,
+    ...periods,
+  };
+}
+
+// function buildPerformanceData(apiRecord, employee) {
+function buildPerformanceData(
+  apiRecord,
+  employee,
+  period,
+  headcountRevenueMap,
+) {
   const months = {};
 
   MONTHS.forEach((month) => {
@@ -300,6 +618,7 @@ function buildPerformanceData(apiRecord, employee) {
   });
 
   return {
+    headcount: buildHeadcountPerformance(headcountRevenueMap, employee, period),
     monthlyTarget: Number(
       apiRecord.MonthlyTarget ?? employee.MonthlyTargetValue ?? 0,
     ),
@@ -364,11 +683,19 @@ function runPythonGenerator(inputData) {
     let stderr = "";
 
     python.stdout.on("data", (data) => {
-      stdout += data.toString();
+      const output = data.toString();
+
+      stdout += output;
+
+      console.log("[PYTHON OUTPUT]", output);
     });
 
     python.stderr.on("data", (data) => {
-      stderr += data.toString();
+      const output = data.toString();
+
+      stderr += output;
+
+      console.log("[PYTHON DEBUG]", output);
     });
 
     python.on("error", (error) => {
@@ -470,11 +797,24 @@ const generateBdPerformancePpt = async (req, res) => {
     const { monthlyCustomers, q1Customers } =
       buildCustomerData(customerRecords);
 
+    // 4. Fetch clinched revenue specifically for HC calculations.
+    const headcountRevenueMap = await getHeadcountRevenueByMonth(
+      pool,
+      employeeRegNo,
+      startYear,
+      endYear,
+    );
+
     // 4. Build the input expected by the Python generator.
     const inputData = {
       reviewPeriod: period,
       employee,
-      performance: buildPerformanceData(apiRecord, employee),
+      performance: buildPerformanceData(
+        apiRecord,
+        employee,
+        period,
+        headcountRevenueMap,
+      ),
       q1Customers,
       monthlyCustomers,
 
@@ -516,6 +856,226 @@ const generateBdPerformancePpt = async (req, res) => {
   }
 };
 
+const getBdSlide7Summary = async (req, res) => {
+  try {
+    const employeeRegNo = String(req.query.employeeRegNo || "").trim();
+    const financialYear = String(req.query.financialYear || "2026-27").trim();
+
+    if (!employeeRegNo) {
+      return res.status(400).json({
+        success: false,
+        message: "Employee registration number is required.",
+      });
+    }
+
+    const { startYear, endYear } = parseFinancialYear(financialYear);
+    const pool = await connectDB();
+
+    // 1. Fetch employee details using the existing function.
+    const employee = await getEmployeeDetails(pool, employeeRegNo);
+
+    // 2. Fetch the existing Q1 performance report.
+    const report = await capturePerformanceReport("Q1", financialYear);
+
+    const apiRecord = (report.data || []).find(
+      (record) =>
+        String(record.EmployeeRegNo).trim().toUpperCase() ===
+        employeeRegNo.toUpperCase(),
+    );
+
+    if (!apiRecord) {
+      return res.status(404).json({
+        success: false,
+        message: "No performance report found for this employee.",
+      });
+    }
+
+    // 3. Fetch revenue used by the existing PPT headcount calculation.
+    const headcountRevenueMap = await getHeadcountRevenueByMonth(
+      pool,
+      employeeRegNo,
+      startYear,
+      endYear,
+    );
+
+    // 4. Reuse the exact existing headcount calculation.
+    const headcountPerformance = buildHeadcountPerformance(
+      headcountRevenueMap,
+      employee,
+      "Q1",
+    );
+
+    // 5. Billing Value — same calculation as Slide 7.
+    const billingTarget = toNumber(apiRecord.Q1Target);
+    const billingAchievement = toNumber(apiRecord.Q1Achievement);
+
+    const billingShortfall = Math.max(billingTarget - billingAchievement, 0);
+
+    const billingShortfallPercent =
+      billingTarget > 0 ? (billingShortfall / billingTarget) * 100 : 0;
+
+    // 6. Headcount — same calculation as Slide 7.
+    const monthlyHeadcountTarget = toNumber(headcountPerformance.monthlyTarget);
+
+    const headcountTarget = monthlyHeadcountTarget * 3;
+
+    const headcountAchievement = toNumber(headcountPerformance.q1?.achievement);
+
+    const headcountVariance = headcountAchievement - headcountTarget;
+
+    const headcountVariancePercent =
+      headcountTarget > 0
+        ? (Math.abs(headcountVariance) / headcountTarget) * 100
+        : 0;
+
+    return res.status(200).json({
+      success: true,
+      employeeRegNo,
+      employeeName: employee.EmployeeName,
+      financialYear,
+      period: "Q1",
+
+      billingValue: {
+        target: billingTarget,
+        achievement: billingAchievement,
+        shortfall: billingShortfall,
+        shortfallPercent: billingShortfallPercent,
+      },
+
+      headcount: {
+        monthlyTarget: monthlyHeadcountTarget,
+        target: headcountTarget,
+        achievement: headcountAchievement,
+        variance: headcountVariance,
+        variancePercent: headcountVariancePercent,
+      },
+    });
+  } catch (error) {
+    console.error("BD Slide 7 summary error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Unable to fetch Slide 7 summary.",
+    });
+  }
+};
+
+const getBdSlide11Summary = async (req, res) => {
+  try {
+    const employeeRegNo = String(req.query.employeeRegNo || "").trim();
+    const financialYear = String(req.query.financialYear || "2026-27").trim();
+
+    if (!employeeRegNo) {
+      return res.status(400).json({
+        success: false,
+        message: "Employee registration number is required.",
+      });
+    }
+
+    const { startYear, endYear } = parseFinancialYear(financialYear);
+
+    const pool = await connectDB();
+
+    // 1. Fetch employee details.
+    const employee = await getEmployeeDetails(pool, employeeRegNo);
+
+    // 2. Fetch existing performance report.
+    const report = await capturePerformanceReport("Q3", financialYear);
+
+    const apiRecord = (report.data || []).find(
+      (record) =>
+        String(record.EmployeeRegNo).trim().toUpperCase() ===
+        employeeRegNo.toUpperCase(),
+    );
+
+    if (!apiRecord) {
+      return res.status(404).json({
+        success: false,
+        message: "No performance report found for this employee.",
+      });
+    }
+
+    // 3. Fetch clinched revenue for headcount calculations.
+    const headcountRevenueMap = await getHeadcountRevenueByMonth(
+      pool,
+      employeeRegNo,
+      startYear,
+      endYear,
+    );
+
+    // 4. Reuse existing PPT performance calculations.
+    const performance = buildPerformanceData(
+      apiRecord,
+      employee,
+      "Q3",
+      headcountRevenueMap,
+    );
+
+    // 5. Prepare July to December data.
+    const monthNames = [
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
+
+    const months = {};
+
+    monthNames.forEach((month) => {
+      const revenueData = performance.months[month] || {};
+      const headcountData = performance.headcount.months[month] || {};
+
+      months[month] = {
+        revenueAchievement: toNumber(revenueData.achievement),
+        headcountAchievement: toNumber(headcountData.achievement),
+      };
+    });
+
+    // 6. Q2 and Q3 totals, matching Slide 11.
+    const q2Months = ["July", "August", "September"];
+    const q3Months = ["October", "November", "December"];
+
+    const calculateTotal = (selectedMonths) => {
+      return selectedMonths.reduce(
+        (total, month) => ({
+          revenueAchievement:
+            total.revenueAchievement + months[month].revenueAchievement,
+
+          headcountAchievement:
+            total.headcountAchievement + months[month].headcountAchievement,
+        }),
+        {
+          revenueAchievement: 0,
+          headcountAchievement: 0,
+        },
+      );
+    };
+
+    return res.status(200).json({
+      success: true,
+      employeeRegNo,
+      employeeName: employee.EmployeeName,
+      financialYear,
+
+      months,
+
+      q2Total: calculateTotal(q2Months),
+      q3Total: calculateTotal(q3Months),
+    });
+  } catch (error) {
+    console.error("BD Slide 11 summary error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Unable to fetch Slide 11 summary.",
+    });
+  }
+};
+
 module.exports = {
   generateBdPerformancePpt,
+  getBdSlide7Summary,
+  getBdSlide11Summary,
 };
