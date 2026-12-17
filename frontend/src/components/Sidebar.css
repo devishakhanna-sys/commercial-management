@@ -103,3 +103,24 @@
   color: var(--muted-text);
   white-space: nowrap;
 }
+
+.company-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+
+.app-layout[data-theme="light"] .bd-watchlist-heading {
+  background: #e5e7eb;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+
+.app-layout[data-theme="light"] .bd-watchlist-heading h2 {
+  color: #c62828;
+}

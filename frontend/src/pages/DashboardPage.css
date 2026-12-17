@@ -1736,9 +1736,7 @@
   border-bottom: none;
 }
 
-/* ==========================================
-   RESPONSIVE
-========================================== */
+
 
 @media (max-width: 768px) {
   .bd-client-deployment-report {
@@ -1755,6 +1753,71 @@
     font-size: 11px;
   }
 }
+
+
+.app-layout[data-theme="light"] .bd-annual-summary .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-slide7-summary .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-slide11-summary .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-monthly-performance .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-client-deployment-report .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-watchlist-heading h2 {
+  color: #c62828;
+}
+
+
+.app-layout[data-theme="light"] .bd-annual-summary .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-slide7-summary .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-slide11-summary .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-monthly-performance .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-client-deployment-report .bd-panel-heading {
+  background: #e5e7eb;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+
+.app-layout[data-theme="light"] .bd-annual-summary .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-slide7-summary .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-slide11-summary .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-monthly-performance .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-client-deployment-report .bd-panel-heading h2 {
+  color: #c62828;
+}
+
+
+.app-layout[data-theme="light"] .bd-team-business-clinched .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-monthly-revenue-won .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-cumulative-business-won .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-effort-vs-result .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-approval-status .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-monthly-bd-performance .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-leads-by-industry .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-lead-to-win-funnel .bd-panel-heading,
+.app-layout[data-theme="light"] .bd-hours-on-site-account .bd-panel-heading {
+  background: #e5e7eb;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+
+.app-layout[data-theme="light"] .bd-team-business-clinched .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-monthly-revenue-won .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-cumulative-business-won .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-effort-vs-result .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-approval-status .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-monthly-bd-performance .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-leads-by-industry .bd-panel-heading h2,
+.app-layout[data-theme="light"] .bd-lead-to-win-funnel .bd-panel-heading h3,
+.app-layout[data-theme="light"] .bd-hours-on-site-account .bd-panel-heading h3 {
+  color: #c62828;
+}
+
+
+
 
 
 

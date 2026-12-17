@@ -13,10 +13,19 @@ import "./Sidebar.css";
 const Sidebar = () => {
   return (
     <aside className="sidebar">
-      <div className="sidebar-logo">
+      {/* <div className="sidebar-logo">
         <span className="logo-icon">CMS</span>
         <span className="sidebar-brand">Commercial System</span>
-      </div>
+      </div> */}
+
+      <div className="sidebar-logo">
+  <img
+    src="/logo.svg"
+    alt="Company Logo"
+    className="company-logo"
+  />
+  <span className="sidebar-brand">Commercial System</span>
+</div>
 
       <nav className="sidebar-nav">
         <NavLink to="/" end className="sidebar-link">

@@ -2441,7 +2441,8 @@ console.log("Annual Summary Employee:", employee);
 {}
 <div className="bd-dual-chart-grid">
 
-<section className="bd-panel">
+{/* <section className="bd-panel"> */}
+<section className="bd-panel bd-team-business-clinched">
   <div className="bd-panel-heading">
     <div>
       <h2>Team Business Clinched</h2>
@@ -2565,7 +2566,8 @@ console.log("Annual Summary Employee:", employee);
 
 
   {}
-  <section className="bd-panel">
+  {/* <section className="bd-panel"> */}
+  <section className="bd-panel bd-monthly-revenue-won">
     <div className="bd-panel-heading">
       <div>
         <h2>Monthly Revenue Won vs Target</h2>
@@ -2653,7 +2655,8 @@ console.log("Annual Summary Employee:", employee);
 </div>
 
 
-<section className="bd-panel">
+{/* <section className="bd-panel"> */}
+<section className="bd-panel bd-cumulative-business-won">
   <div className="bd-panel-heading">
     <div>
       <h2>Cumulative Business Won vs Cumulative Target</h2>
@@ -2758,7 +2761,8 @@ console.log("Annual Summary Employee:", employee);
 
   
 {}
-<section className="bd-panel">
+{/* <section className="bd-panel"> */}
+<section className="bd-panel bd-effort-vs-result">
   <div className="bd-panel-heading">
     <div>
       <h2>Effort vs Result</h2>
@@ -2906,7 +2910,8 @@ console.log("Annual Summary Employee:", employee);
 
 
   {}
-  <section className="bd-panel">
+  {/* <section className="bd-panel"> */}
+  <section className="bd-panel bd-approval-status">
     <div className="bd-panel-heading">
       <div>
         <h2>Approval Status by BD</h2>
@@ -3004,7 +3009,8 @@ console.log("Annual Summary Employee:", employee);
 <div className="bd-dual-chart-grid">
 
   {}
-  <section className="bd-panel">
+  {/* <section className="bd-panel"> */}
+  <section className="bd-panel bd-monthly-bd-performance">
     <div className="bd-panel-heading">
       <div>
         <h2>Monthly Business Development Performance</h2>
@@ -3106,7 +3112,8 @@ console.log("Annual Summary Employee:", employee);
   {}
  
   {}
-  <section className="bd-panel">
+  {/* <section className="bd-panel"> */}
+  <section className="bd-panel bd-leads-by-industry">
     <div className="bd-panel-heading">
       <div>
         <h2>Leads by Industry</h2>
@@ -3216,8 +3223,8 @@ console.log("Annual Summary Employee:", employee);
 <div className="bd-dual-chart-grid">
 
   {/* LEAD TO WIN FUNNEL */}
-  <section className="bd-panel">
-    <div className="bd-panel-header">
+ <section className="bd-panel bd-lead-to-win-funnel">
+  <div className="bd-panel-header bd-panel-heading">
       <div>
         <h3>Lead to Win Funnel</h3>
         <p>Movement from leads logged to quotations clinched</p>
@@ -3258,8 +3265,8 @@ console.log("Annual Summary Employee:", employee);
   </section>
 
   {/* HOURS ON SITE BY ACCOUNT */}
-  <section className="bd-panel">
-    <div className="bd-panel-header">
+  <section className="bd-panel bd-hours-on-site-account">
+  <div className="bd-panel-header bd-panel-heading">
       <div>
         <h3>Hours on Site by Account</h3>
         <p>Top 12 accounts by total time spent on site</p>
