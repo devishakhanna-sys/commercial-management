@@ -1707,10 +1707,7 @@
   border-bottom: none;
 }
 
-/* ==========================================
-   CLIENT DEPLOYMENT REPORT
-   LIGHT MODE
-========================================== */
+
 
 .app-layout[data-theme="light"] .bd-client-deployment-report .bd-table-wrapper {
   border-color: #e2e8f0;

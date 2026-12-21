@@ -1430,6 +1430,311 @@ const cumulativeBusinessTrend = (monthlyBusinessTrend || []).reduce(
   </div>
 )}
 
+<section className="bd-panel bd-monthly-performance">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Individual Monthly Performance</h2>
+      <p>Monthly target and revenue achievement</p>
+    </div>
+  </div>
+
+  {bd === "ALL" && quarter === "ALL" && (
+    <div className="bd-monthly-empty">
+      Select a BD and a quarter to view individual monthly performance.
+    </div>
+  )}
+
+  {bd === "ALL" && quarter !== "ALL" && (
+    <div className="bd-monthly-empty">
+      Select a BD to view individual monthly performance.
+    </div>
+  )}
+
+  {bd !== "ALL" && quarter === "ALL" && (
+    <div className="bd-monthly-empty">
+      Select a quarter to view monthly performance.
+    </div>
+  )}
+
+  {bd !== "ALL" && quarter !== "ALL" && (
+    <>
+      {monthlyReportLoading ? (
+        <div className="bd-monthly-empty">
+          <RefreshCw className="loading-icon" size={20} />
+          Loading monthly performance...
+        </div>
+      ) : monthlyReportError ? (
+        <div className="bd-monthly-empty bd-monthly-error">
+          {monthlyReportError}
+        </div>
+      ) : (
+        <>
+          <div className="bd-monthly-profile">
+            <div>
+              <span>Employee Name</span>
+              {/* <strong>
+                {selectedEmployee?.employeeName ||
+                  selectedEmployee?.EmployeeName || "—"}
+              </strong> */}
+
+              <strong>
+  {selectedEmployee?.employee?.employeeName ||
+    selectedEmployee?.employeeName || "—"}
+</strong>
+            </div>
+            <div>
+              <span>Employee Reg No</span>
+              <strong>{bd}</strong>
+            </div>
+            <div>
+              <span>Region</span>
+              {/* <strong>
+                {selectedEmployee?.region ||
+                  selectedEmployee?.Region || "—"}
+              </strong> */}
+
+              <strong>
+  {selectedEmployee?.employee?.region ||
+    selectedEmployee?.region || "—"}
+</strong>
+            </div>
+            <div>
+              <span>Date of Joining</span>
+              {/* <strong>
+                {selectedEmployee?.doj ||
+                selectedEmployee?.DOJ ||
+                selectedEmployee?.dateOfJoining
+                  ? new Date(
+                      selectedEmployee.doj ||
+                      selectedEmployee.DOJ ||
+                      selectedEmployee.dateOfJoining
+                    ).toLocaleDateString("en-IN")
+                  : "—"}
+              </strong> */}
+
+              <strong>
+  {selectedEmployee?.employee?.doj ||
+  selectedEmployee?.doj
+    ? new Date(
+        selectedEmployee.employee?.doj ||
+        selectedEmployee.doj
+      ).toLocaleDateString("en-IN")
+    : "—"}
+</strong>
+            </div>
+            <div>
+              <span>Review Period</span>
+              <strong>{quarter} | FY {financialYear}</strong>
+            </div>
+          </div>
+
+          {!monthlyPerformance ? (
+            <div className="bd-monthly-empty">
+              No monthly performance record found for this BD.
+            </div>
+          ) : (
+            <>
+              <div className="bd-month-navigation">
+                <button
+                  type="button"
+                  className="bd-month-nav-button"
+                  onClick={() =>
+                    setMonthIndex((current) =>
+                      Math.max(0, current - 1)
+                    )
+                  }
+                  disabled={monthIndex === 0}
+                >
+                  Previous Month
+                </button>
+
+                
+
+                <h3>{selectedMonth}</h3>
+
+                <button
+                  type="button"
+                  className="bd-month-nav-button"
+                  onClick={() =>
+                    setMonthIndex((current) =>
+                      Math.min(
+                        selectedQuarterMonths.length - 1,
+                        current + 1
+                      )
+                    )
+                  }
+                  disabled={
+                    monthIndex === selectedQuarterMonths.length - 1
+                  }
+                >
+                  Next Month
+                </button>
+              </div>
+
+              <div className="bd-monthly-cards">
+                <div className="bd-monthly-card target">
+                  <span>Monthly Target</span>
+                  <strong>{formatRupees(monthlyTarget)}</strong>
+                </div>
+
+                <div className="bd-monthly-card achievement">
+                  <span>Achievement (Revenue)</span>
+                  {/* <strong>{formatRupees(monthlyRevenue)}</strong> */}
+                  <strong className="achievement-blink">
+  {formatRupees(monthlyRevenue)}
+</strong>
+
+                  {monthlyAchievementPercent !== null &&
+                    monthlyAchievementPercent !== undefined && (
+                      <small>
+                        {formatNumber(monthlyAchievementPercent)}% achieved
+                      </small>
+                    )}
+                </div>
+
+                {/* <div
+                  className={`bd-monthly-card ${monthlyDifference.status}`}
+                >
+                  <span>{monthlyDifference.label}</span>
+                  <strong>
+                    {formatRupees(monthlyDifference.value)}
+                  </strong>
+                </div> */}
+
+                <div
+  className={`bd-monthly-card ${monthlyDifference.status}`}
+>
+  <span>{monthlyDifference.label}</span>
+  <strong
+    className={
+      monthlyDifference.status === "shortfall"
+        ? "shortfall-blink"
+        : monthlyDifference.status === "achievement"
+        ? "achievement-blink"
+        : ""
+    }
+  >
+    {monthlyDifference.status === "shortfall" ? "-" : ""}
+    {formatRupees(Math.abs(monthlyDifference.value))}
+  </strong>
+</div>
+                
+              </div>
+               <div className="bd-magic-number-box">
+  <span>Magic Number</span>
+  <strong>{formatLakhs(magicNumber / 100000)}</strong>
+</div> 
+
+<div className="bd-headcount-section">
+  <h3>Monthly Headcount Performance</h3>
+
+  <div className="bd-monthly-cards">
+    <div className="bd-monthly-card target">
+      <span>Headcount Target</span>
+      <strong>
+        {formatNumber(selectedMonthHeadcount?.target ?? 0)}
+      </strong>
+    </div>
+
+    <div className="bd-monthly-card achievement">
+      <span>Headcount Achievement</span>
+      <strong>
+        {formatNumber(selectedMonthHeadcount?.achievement ?? 0)}
+      </strong>
+    </div>
+
+    <div className="bd-monthly-card shortfall">
+      <span>Headcount Shortfall</span>
+      <strong>
+        {formatNumber(selectedMonthHeadcount?.shortfall ?? 0)}
+      </strong>
+    </div>
+  </div>
+</div>
+            </>
+          )}
+        </>
+      )}
+    </>
+  )}
+</section>
+
+
+<section className="bd-panel bd-client-deployment-report">
+  <div className="bd-panel-heading">
+    <div>
+      <h2>Client Deployment Report</h2>
+      <p>Clinched clients and their deployment details</p>
+    </div>
+  </div>
+
+  <div className="bd-table-wrapper">
+    <table className="bd-table bd-client-deployment-table">
+      <thead>
+        <tr>
+          <th>S.No.</th>
+          <th>Date of Deployment</th>
+          <th>Client Name</th>
+          <th>Location</th>
+          <th>Vertical</th>
+          <th>Headcount</th>
+          <th>ULM</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {clientDeploymentReport.map((item, index) => (
+          <tr key={`${item.sNo}-${item.clientName}-${index}`}>
+            <td>{item.sNo ?? index + 1}</td>
+
+            <td>
+              {item.dateOfDeployment
+                ? new Date(item.dateOfDeployment).toLocaleDateString(
+                    "en-IN",
+                    {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    }
+                  )
+                : "—"}
+            </td>
+
+            <td className="bd-employee-name">
+              {item.clientName || "—"}
+            </td>
+
+            <td>{item.location || "—"}</td>
+
+            <td>{item.vertical || "—"}</td>
+
+            <td>
+              {item.headcount == null
+                ? "—"
+                : formatNumber(item.headcount)}
+            </td>
+
+            <td>
+              {item.ulm == null
+                ? "—"
+                : `${formatNumber(item.ulm)}%`}
+            </td>
+          </tr>
+        ))}
+
+        {clientDeploymentReport.length === 0 && (
+          <tr>
+            <td colSpan="7" className="bd-empty">
+              No clinched client deployment records found for the selected filters.
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
 <section className="bd-panel bd-annual-summary">
   <div className="bd-panel-heading">
     <div>
@@ -1850,310 +2155,7 @@ console.log("Annual Summary Employee:", employee);
 
 
 
-<section className="bd-panel bd-monthly-performance">
-  <div className="bd-panel-heading">
-    <div>
-      <h2>Individual Monthly Performance</h2>
-      <p>Monthly target and revenue achievement</p>
-    </div>
-  </div>
-
-  {bd === "ALL" && quarter === "ALL" && (
-    <div className="bd-monthly-empty">
-      Select a BD and a quarter to view individual monthly performance.
-    </div>
-  )}
-
-  {bd === "ALL" && quarter !== "ALL" && (
-    <div className="bd-monthly-empty">
-      Select a BD to view individual monthly performance.
-    </div>
-  )}
-
-  {bd !== "ALL" && quarter === "ALL" && (
-    <div className="bd-monthly-empty">
-      Select a quarter to view monthly performance.
-    </div>
-  )}
-
-  {bd !== "ALL" && quarter !== "ALL" && (
-    <>
-      {monthlyReportLoading ? (
-        <div className="bd-monthly-empty">
-          <RefreshCw className="loading-icon" size={20} />
-          Loading monthly performance...
-        </div>
-      ) : monthlyReportError ? (
-        <div className="bd-monthly-empty bd-monthly-error">
-          {monthlyReportError}
-        </div>
-      ) : (
-        <>
-          <div className="bd-monthly-profile">
-            <div>
-              <span>Employee Name</span>
-              {/* <strong>
-                {selectedEmployee?.employeeName ||
-                  selectedEmployee?.EmployeeName || "—"}
-              </strong> */}
-
-              <strong>
-  {selectedEmployee?.employee?.employeeName ||
-    selectedEmployee?.employeeName || "—"}
-</strong>
-            </div>
-            <div>
-              <span>Employee Reg No</span>
-              <strong>{bd}</strong>
-            </div>
-            <div>
-              <span>Region</span>
-              {/* <strong>
-                {selectedEmployee?.region ||
-                  selectedEmployee?.Region || "—"}
-              </strong> */}
-
-              <strong>
-  {selectedEmployee?.employee?.region ||
-    selectedEmployee?.region || "—"}
-</strong>
-            </div>
-            <div>
-              <span>Date of Joining</span>
-              {/* <strong>
-                {selectedEmployee?.doj ||
-                selectedEmployee?.DOJ ||
-                selectedEmployee?.dateOfJoining
-                  ? new Date(
-                      selectedEmployee.doj ||
-                      selectedEmployee.DOJ ||
-                      selectedEmployee.dateOfJoining
-                    ).toLocaleDateString("en-IN")
-                  : "—"}
-              </strong> */}
-
-              <strong>
-  {selectedEmployee?.employee?.doj ||
-  selectedEmployee?.doj
-    ? new Date(
-        selectedEmployee.employee?.doj ||
-        selectedEmployee.doj
-      ).toLocaleDateString("en-IN")
-    : "—"}
-</strong>
-            </div>
-            <div>
-              <span>Review Period</span>
-              <strong>{quarter} | FY {financialYear}</strong>
-            </div>
-          </div>
-
-          {!monthlyPerformance ? (
-            <div className="bd-monthly-empty">
-              No monthly performance record found for this BD.
-            </div>
-          ) : (
-            <>
-              <div className="bd-month-navigation">
-                <button
-                  type="button"
-                  className="bd-month-nav-button"
-                  onClick={() =>
-                    setMonthIndex((current) =>
-                      Math.max(0, current - 1)
-                    )
-                  }
-                  disabled={monthIndex === 0}
-                >
-                  Previous Month
-                </button>
-
-                
-
-                <h3>{selectedMonth}</h3>
-
-                <button
-                  type="button"
-                  className="bd-month-nav-button"
-                  onClick={() =>
-                    setMonthIndex((current) =>
-                      Math.min(
-                        selectedQuarterMonths.length - 1,
-                        current + 1
-                      )
-                    )
-                  }
-                  disabled={
-                    monthIndex === selectedQuarterMonths.length - 1
-                  }
-                >
-                  Next Month
-                </button>
-              </div>
-
-              <div className="bd-monthly-cards">
-                <div className="bd-monthly-card target">
-                  <span>Monthly Target</span>
-                  <strong>{formatRupees(monthlyTarget)}</strong>
-                </div>
-
-                <div className="bd-monthly-card achievement">
-                  <span>Achievement (Revenue)</span>
-                  {/* <strong>{formatRupees(monthlyRevenue)}</strong> */}
-                  <strong className="achievement-blink">
-  {formatRupees(monthlyRevenue)}
-</strong>
-
-                  {monthlyAchievementPercent !== null &&
-                    monthlyAchievementPercent !== undefined && (
-                      <small>
-                        {formatNumber(monthlyAchievementPercent)}% achieved
-                      </small>
-                    )}
-                </div>
-
-                {/* <div
-                  className={`bd-monthly-card ${monthlyDifference.status}`}
-                >
-                  <span>{monthlyDifference.label}</span>
-                  <strong>
-                    {formatRupees(monthlyDifference.value)}
-                  </strong>
-                </div> */}
-
-                <div
-  className={`bd-monthly-card ${monthlyDifference.status}`}
->
-  <span>{monthlyDifference.label}</span>
-  <strong
-    className={
-      monthlyDifference.status === "shortfall"
-        ? "shortfall-blink"
-        : monthlyDifference.status === "achievement"
-        ? "achievement-blink"
-        : ""
-    }
-  >
-    {monthlyDifference.status === "shortfall" ? "-" : ""}
-    {formatRupees(Math.abs(monthlyDifference.value))}
-  </strong>
-</div>
-                
-              </div>
-               <div className="bd-magic-number-box">
-  <span>Magic Number</span>
-  <strong>{formatLakhs(magicNumber / 100000)}</strong>
-</div> 
-
-<div className="bd-headcount-section">
-  <h3>Monthly Headcount Performance</h3>
-
-  <div className="bd-monthly-cards">
-    <div className="bd-monthly-card target">
-      <span>Headcount Target</span>
-      <strong>
-        {formatNumber(selectedMonthHeadcount?.target ?? 0)}
-      </strong>
-    </div>
-
-    <div className="bd-monthly-card achievement">
-      <span>Headcount Achievement</span>
-      <strong>
-        {formatNumber(selectedMonthHeadcount?.achievement ?? 0)}
-      </strong>
-    </div>
-
-    <div className="bd-monthly-card shortfall">
-      <span>Headcount Shortfall</span>
-      <strong>
-        {formatNumber(selectedMonthHeadcount?.shortfall ?? 0)}
-      </strong>
-    </div>
-  </div>
-</div>
-            </>
-          )}
-        </>
-      )}
-    </>
-  )}
-</section>
-
-
-<section className="bd-panel bd-client-deployment-report">
-  <div className="bd-panel-heading">
-    <div>
-      <h2>Client Deployment Report</h2>
-      <p>Clinched clients and their deployment details</p>
-    </div>
-  </div>
-
-  <div className="bd-table-wrapper">
-    <table className="bd-table bd-client-deployment-table">
-      <thead>
-        <tr>
-          <th>S.No.</th>
-          <th>Date of Deployment</th>
-          <th>Client Name</th>
-          <th>Location</th>
-          <th>Vertical</th>
-          <th>Headcount</th>
-          <th>ULM</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {clientDeploymentReport.map((item, index) => (
-          <tr key={`${item.sNo}-${item.clientName}-${index}`}>
-            <td>{item.sNo ?? index + 1}</td>
-
-            <td>
-              {item.dateOfDeployment
-                ? new Date(item.dateOfDeployment).toLocaleDateString(
-                    "en-IN",
-                    {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                    }
-                  )
-                : "—"}
-            </td>
-
-            <td className="bd-employee-name">
-              {item.clientName || "—"}
-            </td>
-
-            <td>{item.location || "—"}</td>
-
-            <td>{item.vertical || "—"}</td>
-
-            <td>
-              {item.headcount == null
-                ? "—"
-                : formatNumber(item.headcount)}
-            </td>
-
-            <td>
-              {item.ulm == null
-                ? "—"
-                : `${formatNumber(item.ulm)}%`}
-            </td>
-          </tr>
-        ))}
-
-        {clientDeploymentReport.length === 0 && (
-          <tr>
-            <td colSpan="7" className="bd-empty">
-              No clinched client deployment records found for the selected filters.
-            </td>
-          </tr>
-        )}
-      </tbody>
-    </table>
-  </div>
-</section>
-
+ 
 
 <section className="bd-kpi-grid"></section>
        <section className="bd-kpi-grid">
